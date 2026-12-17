@@ -24,7 +24,8 @@ def egl_alt(e, p, i):
     if p.get('alt'): return p['alt']
     vue = 'vue du ciel par drone' if p.get('type', 'drone') == 'drone' else 'photographiée au sol'
     dname = DEPTS[egl_dep(e)][1]
-    return f"{egl_titre(e)} à {egl_ville(e)} ({dname}), {vue}" + (f" · photo {i+1}" if i else '')
+    if i: vue = ['intérieur et lumière des vitraux', 'détail du chœur', 'vue de la nef', 'détail du patrimoine'][(i - 1) % 4]
+    return f"{egl_titre(e)} à {egl_ville(e)} ({dname}), {vue}"
 
 def egl_credit(p):
     return 'Drone 64-40' if p.get('type', 'drone') == 'drone' else 'Regards 64/40'
@@ -79,7 +80,7 @@ def build_eglises():
     nb_e = sum(len(v) for v in by_dep.values())
 
     # ---- page d'accueil de la rubrique
-    blocks = ''.join(f'<div class="egl-dep"><h2 id="d-{d}">Églises {prep(d)} {DEPTS[d][1]} <small>({len(by_dep[d])})</small></h2>'
+    blocks = ''.join(f'<div class="egl-dep"><h2 id="d-{d}">Églises {prep(d)} {DEPTS[d][1]}</h2>'
                      f'<div class="egl-grid">{"".join(egl_card(e) for e in by_dep[d])}</div></div>' for d in order)
     chips = '<ul class="chips">' + ''.join(f'<li><a href="#d-{d}">{DEPTS[d][1]}</a></li>' for d in order) + '</ul>'
     intro = ("Le patrimoine religieux de nos villages, photographié au sol et filmé vu du ciel. "
@@ -89,7 +90,7 @@ def build_eglises():
 <h2 id="h-proj" style="margin:12px 0 18px">Photographier le patrimoine des villages</h2>
 <p>Dans chaque village du Sud-Ouest, l'église est le repère : le clocher qu'on voit de loin, la place, les fêtes, les mariages. <strong>Une Église Un Village</strong> est mon projet de photographie du patrimoine : je photographie ces églises au sol, sous la signature Regards 64/40, et vues du ciel au drone avec Drone 64-40.</p>
 <p>Chaque église a sa page, avec ses photos, sa commune et quelques repères d'histoire. La collection s'enrichit au fil de mes déplacements dans les Landes, les Pyrénées-Atlantiques et la Nouvelle-Aquitaine.</p></div>
-<aside class="sheet"><h2>La collection</h2><dl><dt>Églises</dt><dd>{nb_e}</dd><dt>Départements</dt><dd>{", ".join(DEPTS[d][1] for d in order) or "Landes, Pyrénées-Atlantiques"}</dd>
+<aside class="sheet"><h2>La collection</h2><dl><dt>Départements</dt><dd>{", ".join(DEPTS[d][1] for d in order) or "Landes, Pyrénées-Atlantiques"}</dd>
 <dt>Photos au sol</dt><dd>Regards 64/40</dd><dt>Vues aériennes</dt><dd>Drone 64-40, télépilote certifié EU</dd><dt>Utiliser une photo</dt><dd><a href="/contact">Licence sur demande</a></dd></dl></aside></div></section>
 <section class="tight" aria-labelledby="h-col"><div class="wrap"><div class="sec-head"><span class="eyebrow">Galerie</span><h2 id="h-col">Les églises photographiées</h2>{chips}</div>
 {blocks or '<p>Les premières églises arrivent très bientôt.</p>'}</div></section>
@@ -120,7 +121,7 @@ def build_eglises():
                 hist = f'<p>{esc(titre)} se dresse au cœur de {esc(ville)}, {prep(d)} {dname}. Repère du village depuis des générations, elle fait partie du patrimoine que je photographie pour {EGL_NAME}, au sol et vue du ciel.</p>'
             sheet = f'''<aside class="sheet"><h2>Fiche patrimoine</h2><dl><dt>Édifice</dt><dd>{esc(titre)}</dd><dt>Commune</dt><dd>{esc(ville)}{f" ({c['cp']})" if c.get('cp') else ''}</dd>
 <dt>Département</dt><dd>{dname} ({d})</dd>{f'<dt>Vocable</dt><dd>{esc(e["vocable"])}</dd>' if e.get('vocable') else ''}{f'<dt>Époque</dt><dd>{esc(e["epoque"])}</dd>' if e.get('epoque') else ''}{f'<dt>Protection</dt><dd>{esc(e["protection"])}</dd>' if e.get('protection') else ''}
-<dt>Photos</dt><dd>{len(photos)} · Nicolas Desperiers</dd><dt>Utiliser une photo</dt><dd><a href="/contact">Licence sur demande</a></dd></dl></aside>'''
+<dt>Photographe</dt><dd>Nicolas Desperiers</dd><dt>Utiliser une photo</dt><dd><a href="/contact">Licence sur demande</a></dd></dl></aside>'''
             near = sorted([x for x in EGLISES if x is not e and x.get('photos')], key=lambda x: km((egl_lat(e), egl_lon(e)), (egl_lat(x), egl_lon(x))))[:6]
             near_html = f'<section class="tight" aria-labelledby="h-near"><div class="wrap"><div class="sec-head"><span class="eyebrow">{EGL_NAME}</span><h2 id="h-near" style="font-size:clamp(1.8rem,3.5vw,2.4rem)">D\'autres églises à découvrir</h2></div><div class="egl-grid">{"".join(egl_card(x) for x in near)}</div><p class="ctas" style="margin-top:24px"><a class="btn ghost" href="{EGL_PATH}">Toute la collection</a></p></div></section>' if near else ''
             commune_link = f'<p>Besoin d\'images de la commune ? <a href="/drone-{c["slug"]}">Photographe, vidéaste et drone à {esc(ville)}</a>.</p>' if c else ''
