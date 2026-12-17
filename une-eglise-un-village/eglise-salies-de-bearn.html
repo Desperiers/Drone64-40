@@ -40,37 +40,26 @@
 .egl-photos figcaption{font-size:.85rem;opacity:.75;margin-top:6px}
 .egl-dep{margin-top:44px}.egl-dep h2{font-size:clamp(1.6rem,3vw,2.1rem);margin-bottom:16px}
 </style><style>
-@property --r{syntax:'<percentage>';inherits:true;initial-value:0%}
-.egl-imm{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:#0b0907;color:#fff;--r:0%;--k:0}
-.egl-imm .bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(38px) brightness(calc(.14 + var(--k)*.12)) saturate(calc(var(--k)*.8));transform:scale(1.1)}
-.egl-imm .stage{position:absolute;top:0;bottom:0;left:50%;height:100%;aspect-ratio:2/3;transform:translateX(-50%) scale(calc(1.06 - var(--k)*.06));transform-origin:51% 52%}
-.egl-imm .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
-.egl-imm .base{filter:grayscale(1) sepia(.75) brightness(calc(.25 + var(--w,0)*.8)) contrast(1.05)}
-.egl-imm .col{-webkit-mask-image:radial-gradient(ellipse 60% 75% at 51% 52%,#000 calc(var(--r) - 22%),transparent var(--r));mask-image:radial-gradient(ellipse 60% 75% at 51% 52%,#000 calc(var(--r) - 22%),transparent var(--r))}
-.egl-imm .glow{position:absolute;left:51%;top:52%;width:70%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(120,170,255,.35),rgba(255,180,90,.12) 45%,transparent 70%);mix-blend-mode:screen;opacity:calc(var(--k)*.9);pointer-events:none}
-.egl-imm .stage::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 120px 60px #0b0907;pointer-events:none}
-.egl-imm .txt{position:absolute;inset:auto 0 0 0;padding:0 0 clamp(28px,6vh,64px);z-index:2;background:linear-gradient(transparent,rgba(11,9,7,.85) 55%)}
-.egl-imm .txt .wrap>*{opacity:var(--t,0);transform:translateY(calc((1 - var(--t,0))*14px));transition:opacity .9s,transform .9s}
-.egl-imm .logo{width:clamp(150px,18vw,230px);height:auto;display:block;margin-bottom:10px}
-.egl-imm h1{color:#fff}.egl-imm .intro{max-width:46ch;color:rgba(255,255,255,.86)}
-.egl-imm .crumbs a,.egl-imm .crumbs li{color:rgba(255,255,255,.7)}
-.egl-imm .cue{position:absolute;right:24px;bottom:22px;z-index:3;font:600 .7rem/1 var(--mono,monospace);letter-spacing:.2em;color:rgba(255,255,255,.7);text-decoration:none}
-.egl-imm .credit{position:absolute;right:24px;top:84px;z-index:3;font-size:.72rem;color:rgba(255,255,255,.55)}
-@media (min-width:1000px){.egl-imm .txt{inset:0 auto 0 0;width:min(46vw,620px);display:flex;align-items:center;padding:0;background:linear-gradient(90deg,rgba(11,9,7,.88) 55%,transparent)}
- .egl-imm .stage{left:62%}}
-@media (max-width:999px){.egl-imm .stage{left:0;right:0;bottom:34%;width:100%;aspect-ratio:auto;transform:none}.egl-imm .stage img{object-position:50% 46%}.egl-imm .stage::after{box-shadow:inset 0 -60px 60px -10px #0b0907}.egl-imm .logo{width:120px}.egl-imm .txt{background:linear-gradient(transparent,#0b0907 18%)}.egl-imm .txt .wrap{padding-top:24px}}
-@media (prefers-reduced-motion:reduce){.egl-imm{--r:185%;--k:1;--t:1;--w:1}}
-</style><section class="egl-imm" data-egl aria-label="Une Église Un Village"><div class="bg" style="background-image:url(/img/eglises/eglise-salies-de-bearn-pyrenees-atlantiques-photo-1-800.webp)"></div><div class="stage"><img class="base" srcset="/img/eglises/eglise-salies-de-bearn-pyrenees-atlantiques-photo-1-800.webp 800w, /img/eglises/eglise-salies-de-bearn-pyrenees-atlantiques-photo-1.webp 1600w" sizes="(min-width:1000px) 67vh, 100vw" src="/img/eglises/eglise-salies-de-bearn-pyrenees-atlantiques-photo-1-800.webp" alt="" aria-hidden="true" fetchpriority="high"><img class="col" srcset="/img/eglises/eglise-salies-de-bearn-pyrenees-atlantiques-photo-1-800.webp 800w, /img/eglises/eglise-salies-de-bearn-pyrenees-atlantiques-photo-1.webp 1600w" sizes="(min-width:1000px) 67vh, 100vw" src="/img/eglises/eglise-salies-de-bearn-pyrenees-atlantiques-photo-1-800.webp" alt="Église de Salies-de-Béarn à Salies-de-Béarn (Pyrénées-Atlantiques), photographiée au sol"><span class="glow"></span></div><div class="txt"><div class="wrap"><nav class="crumbs" aria-label="Fil d'Ariane"><ol><li><a href="/">Accueil</a></li><li><a href="/une-eglise-un-village/">Une Église Un Village</a></li><li aria-current="page">Église de Salies-de-Béarn</li></ol></nav><h1>Église de <em>Salies-de-Béarn</em></h1><p class="intro">Église de Salies-de-Béarn (Pyrénées-Atlantiques) : photos du patrimoine, au sol et vues du ciel par drone. Une Église Un Village by Drone 64/40.</p></div></div><span class="credit">© Regards 64/40</span><a class="cue" href="#h-hist">DESCENDRE</a></section><script>(()=>{const s=document.querySelector('[data-egl]');if(!s)return;
-if(matchMedia('(prefers-reduced-motion: reduce)').matches){s.style.setProperty('--t',1);return}
-const T=6200,t0=performance.now();let done=false;
-const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
-function f(now){const time=Math.min(1,(now-t0)/T),sc=Math.min(1,scrollY/(innerHeight*.6));
- const w=Math.max(ease(Math.min(1,time/.28)),sc),p=Math.max(ease(Math.max(0,(time-.3)/.7)),sc);
- s.style.setProperty('--w',w.toFixed(3));
- s.style.setProperty('--r',(p*185).toFixed(1)+'%');s.style.setProperty('--k',p.toFixed(3));
- if(time>.4)s.style.setProperty('--t',1);
- if(p<1)requestAnimationFrame(f);else done=true}
-requestAnimationFrame(f);addEventListener('scroll',()=>{if(done)return},{passive:true})})()</script>
+.egl-scr{position:relative;height:260vh;padding:0;background:#0b0907;color:#fff;--p:0}
+.egl-scr .pin{position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden}
+.egl-scr .bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(40px) brightness(.32);transform:scale(1.1)}
+.egl-scr .stage{position:absolute;top:0;bottom:0;left:62%;aspect-ratio:2/3;transform:translateX(-50%) scale(calc(1.08 - var(--p)*.08));transform-origin:50% 72%}
+.egl-scr .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.egl-scr .on{-webkit-mask-image:radial-gradient(ellipse 34% 52% at 51% 74%,#000 calc(var(--p)*190% - 30%),transparent calc(var(--p)*190%));mask-image:radial-gradient(ellipse 34% 52% at 51% 74%,#000 calc(var(--p)*190% - 30%),transparent calc(var(--p)*190%))}
+.egl-scr .glow{position:absolute;left:54%;top:70%;width:80%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,200,120,.32),rgba(255,140,60,.1) 45%,transparent 70%);mix-blend-mode:screen;opacity:calc(var(--p)*1);pointer-events:none}
+.egl-scr .stage::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 110px 50px #0b0907;pointer-events:none}
+.egl-scr .txt{position:absolute;inset:0 auto 0 0;width:min(46vw,620px);display:flex;align-items:center;z-index:2;background:linear-gradient(90deg,rgba(11,9,7,.9) 55%,transparent)}
+.egl-scr .logo{width:clamp(150px,18vw,230px);height:auto;display:block;margin-bottom:10px}
+.egl-scr h1{color:#fff}.egl-scr .intro{max-width:46ch;color:rgba(255,255,255,.86)}
+.egl-scr .crumbs a,.egl-scr .crumbs li{color:rgba(255,255,255,.7)}
+.egl-scr .hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:3;font:600 .7rem/1 var(--mono,monospace);letter-spacing:.22em;color:rgba(255,255,255,.75);opacity:calc(1 - var(--p)*2.5);text-align:center}
+.egl-scr .hint::after{content:"";display:block;width:1px;height:34px;margin:10px auto 0;background:linear-gradient(#fff,transparent);animation:eglh 1.6s infinite}
+@keyframes eglh{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.egl-scr .credit{position:absolute;right:24px;top:84px;z-index:3;font-size:.72rem;color:rgba(255,255,255,.55)}
+@media (max-width:999px){.egl-scr .stage{left:0;right:0;bottom:36%;width:100%;aspect-ratio:auto;transform:scale(calc(1.08 - var(--p)*.08))}.egl-scr .stage img{object-position:50% 62%}
+ .egl-scr .stage::after{box-shadow:inset 0 -60px 60px -10px #0b0907}.egl-scr .txt{inset:auto 0 0 0;width:auto;display:block;padding:20px 0 70px;background:linear-gradient(transparent,#0b0907 14%)}.egl-scr .logo{width:110px}}
+@media (prefers-reduced-motion:reduce){.egl-scr{height:auto;--p:1}.egl-scr .pin{position:relative}}
+</style><section class="egl-scr" style="height:auto;--p:1"><div class="pin" style="position:relative"><div class="bg" style="background-image:url(/img/eglises/eglise-salies-de-bearn-pyrenees-atlantiques-photo-1-800.webp)"></div><div class="stage"><img srcset="/img/eglises/eglise-salies-de-bearn-pyrenees-atlantiques-photo-1-800.webp 800w, /img/eglises/eglise-salies-de-bearn-pyrenees-atlantiques-photo-1.webp 1600w" sizes="(min-width:1000px) 67vh, 100vw" src="/img/eglises/eglise-salies-de-bearn-pyrenees-atlantiques-photo-1-800.webp" alt="Église de Salies-de-Béarn à Salies-de-Béarn (Pyrénées-Atlantiques), photographiée au sol" fetchpriority="high"></div><div class="txt"><div class="wrap"><nav class="crumbs" aria-label="Fil d'Ariane"><ol><li><a href="/">Accueil</a></li><li><a href="/une-eglise-un-village/">Une Église Un Village</a></li><li aria-current="page">Église de Salies-de-Béarn</li></ol></nav><h1>Église de <em>Salies-de-Béarn</em></h1><p class="intro">Église de Salies-de-Béarn (Pyrénées-Atlantiques) : photos du patrimoine, au sol et vues du ciel par drone. Une Église Un Village by Drone 64/40.</p></div></div><span class="credit">© Regards 64/40</span></div></section>
 <section aria-labelledby="h-hist"><div class="wrap split"><div class="prose"><span class="eyebrow">Patrimoine · Pyrénées-Atlantiques</span><h2 id="h-hist" style="margin:12px 0 18px">L'église de Salies-de-Béarn</h2><p>Église de Salies-de-Béarn se dresse au cœur de Salies-de-Béarn, dans les Pyrénées-Atlantiques. Repère du village depuis des générations, elle fait partie du patrimoine que je photographie pour Une Église Un Village, au sol et vue du ciel.</p><p>Besoin d'images de la commune ? <a href="/drone-salies-de-bearn">Photographe, vidéaste et drone à Salies-de-Béarn</a>.</p></div><aside class="sheet"><h2>Fiche patrimoine</h2><dl><dt>Édifice</dt><dd>Église de Salies-de-Béarn</dd><dt>Commune</dt><dd>Salies-de-Béarn (64270)</dd>
 <dt>Département</dt><dd>Pyrénées-Atlantiques (64)</dd>
 <dt>Photos</dt><dd>2 · Nicolas Desperiers</dd><dt>Utiliser une photo</dt><dd><a href="/contact">Licence sur demande</a></dd></dl></aside></div></section>
