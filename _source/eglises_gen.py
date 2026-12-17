@@ -201,16 +201,17 @@ def egl_imm_hero(items, h1, intro, src_s, src_l, ws, wl, alt, logo=True, credit=
             f'<span class="credit">{credit}</span><a class="cue" href="#h-hist">DESCENDRE</a></section>' + EGL_IMM_JS)
 
 EGL_SCROLL = '''<style>
-.egl-scr{position:relative;height:300vh;padding:0;background:#0b0907;color:#fff;--p:0}
+.egl-scr{--ink:#0d0201;position:relative;height:300vh;padding:0;background:var(--ink);color:#fff;--p:0}
 .egl-scr .pin{position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden}
 .egl-scr .bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(40px) brightness(.32);transform:scale(1.1)}
 .egl-scr .stage{position:absolute;top:0;bottom:0;left:calc(50% + var(--t,0)*12%);aspect-ratio:2/3;transform:translateX(-50%) scale(calc(1.08 - var(--p)*.08));transform-origin:50% 72%}
 .egl-scr .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .egl-scr .on{-webkit-mask-image:radial-gradient(ellipse 34% 52% at 51% 74%,#000 calc(var(--p)*190% - 30%),transparent calc(var(--p)*190%));mask-image:radial-gradient(ellipse 34% 52% at 51% 74%,#000 calc(var(--p)*190% - 30%),transparent calc(var(--p)*190%))}
 .egl-scr .glow{position:absolute;left:54%;top:70%;width:80%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,200,120,.32),rgba(255,140,60,.1) 45%,transparent 70%);mix-blend-mode:screen;opacity:calc(var(--p)*1);pointer-events:none}
-.egl-scr .stage::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 110px 50px #0b0907;pointer-events:none}
-.egl-scr .txt{position:absolute;inset:0 auto 0 0;width:min(46vw,620px);display:flex;align-items:center;z-index:2;background:linear-gradient(90deg,rgba(11,9,7,.9) 55%,transparent);opacity:var(--t,0);pointer-events:none}
-.egl-scr .txt .wrap{transform:translateY(calc((1 - var(--t,0))*24px))}
+.egl-scr .stage::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 110px 50px var(--ink,#0d0201);pointer-events:none}
+.egl-scr .txt{position:absolute;inset:0 auto 0 0;width:min(46vw,620px);display:flex;align-items:center;z-index:2;background:linear-gradient(90deg,rgba(13,2,1,.9) 55%,transparent);background:none;pointer-events:none}
+.egl-scr .txt::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--ink) 55%,transparent);opacity:var(--t,0)}
+.egl-scr .txt .wrap>:not(.logo){opacity:var(--t,0);transform:translateY(calc((1 - var(--t,0))*24px))}
 .egl-scr.done .txt{pointer-events:auto}
 .egl-scr .logo{width:clamp(150px,18vw,230px);height:auto;display:block;margin-bottom:10px}
 .egl-scr h1{color:#fff}.egl-scr .intro{max-width:46ch;color:rgba(255,255,255,.86)}
@@ -218,9 +219,10 @@ EGL_SCROLL = '''<style>
 .egl-scr .hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:3;font:600 .7rem/1 var(--mono,monospace);letter-spacing:.22em;color:rgba(255,255,255,.75);opacity:calc(1 - var(--p)*2.5);text-align:center}
 .egl-scr .hint::after{content:"";display:block;width:1px;height:34px;margin:10px auto 0;background:linear-gradient(#fff,transparent);animation:eglh 1.6s infinite}
 @keyframes eglh{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.egl-scr .logo-m{display:none}
 .egl-scr .credit{opacity:var(--t,0);position:absolute;right:24px;top:84px;z-index:3;font-size:.72rem;color:rgba(255,255,255,.55)}
 @media (max-width:999px){.egl-scr .stage{left:0;right:0;bottom:calc(var(--t,0)*36%);width:100%;aspect-ratio:auto;transform:scale(calc(1.08 - var(--p)*.08))}.egl-scr .stage img{object-position:50% 62%}
- .egl-scr .stage::after{box-shadow:inset 0 -60px 60px -10px #0b0907}.egl-scr .txt{inset:auto 0 0 0;width:auto;display:block;padding:20px 0 70px;background:linear-gradient(transparent,#0b0907 14%)}.egl-scr .logo{width:110px}}
+ .egl-scr .stage::after{box-shadow:inset 0 -60px 60px -10px var(--ink,#0d0201)}.egl-scr .txt{inset:auto 0 0 0;width:auto;display:block;padding:20px 0 70px}.egl-scr .txt::before{background:linear-gradient(transparent,var(--ink) 14%)}.egl-scr .txt .logo{display:none}.egl-scr .logo-m{display:block;position:absolute;top:84px;left:50%;transform:translateX(-50%);width:150px;height:auto;z-index:3;filter:drop-shadow(0 2px 12px rgba(0,0,0,.6))}.egl-scr .logo{width:110px}}
 @media (prefers-reduced-motion:reduce){.egl-scr{height:auto;--p:1;--t:1}.egl-scr .pin{position:relative}}
 </style>'''
 EGL_SCROLL_JS = '''<script>(()=>{const s=document.querySelector('[data-egl-scroll]');if(!s||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -232,11 +234,11 @@ def egl_hub_hero(items, intro):
     a = "Vitrail en losanges d'une église romane, la lumière colorée se pose sur le mur de pierre, photo Une Église Un Village"
     on, off = '/img/eglises/vitrail-lumiere-une-eglise-un-village', '/img/eglises/vitrail-eteint-une-eglise-un-village'
     ss = lambda b: f'srcset="{b}-1100.webp 733w, {b}.webp 1400w" sizes="(min-width:1000px) 67vh, 100vw" src="{b}-1100.webp"'
-    return (EGL_SCROLL + f'<section class="egl-scr" data-egl-scroll aria-label="{EGL_NAME}"><div class="pin"><div class="bg" style="background-image:url({off}-1100.webp)"></div>'
+    return (EGL_SCROLL + f'<section class="egl-scr" data-egl-scroll aria-label="{EGL_NAME}"><div class="pin">'
             f'<div class="stage"><img {ss(off)} alt="" aria-hidden="true" fetchpriority="high"><img class="on" {ss(on)} alt="{esc(a)}"><span class="glow"></span></div>'
             f'<div class="txt"><div class="wrap"><img class="logo" src="/img/une-eglise-un-village-logo-blanc.png" alt="Logo Une Église Un Village by Drone 64/40" width="854" height="738">'
             f'{crumbs_html(items)}<h1>Une Église <em>Un Village</em></h1><p class="intro">{intro}</p></div></div>'
-            f'<span class="credit">© Regards 64/40</span><span class="hint" aria-hidden="true">FAITES DÉFILER</span></div></section>' + EGL_SCROLL_JS)
+            f'<img class="logo-m" src="/img/une-eglise-un-village-logo-blanc.png" alt="" aria-hidden="true" width="854" height="738"><span class="credit">© Regards 64/40</span><span class="hint" aria-hidden="true">FAITES DÉFILER</span></div></section>' + EGL_SCROLL_JS)
 
 def egl_page_hero(e, items, h1, intro):
     return egl_static_hero(e, items, h1, intro)
