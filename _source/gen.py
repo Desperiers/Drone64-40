@@ -678,7 +678,16 @@ exec(open('eglises_gen.py').read())
 
 def egl_city_block(c):
     es = egl_for_commune(c['slug'])
-    if not es: return ''
+    mons = EGL_MON_BY_CITY.get(c['slug'])
+    if not es and mons is None: return ''
+    if not es:
+        d = c['dep'] if c['dep'] in EGL_DEPTS else None
+        if not d: return ''
+        lst = ''.join(f'<li><span>{esc(n)}</span></li>' for n, _ in mons)
+        return (f'<section class="tight" aria-labelledby="h-egl"><div class="wrap"><div class="sec-head"><span class="eyebrow">{EGL_BRAND}</span><h2 id="h-egl" style="font-size:clamp(1.8rem,3.5vw,2.4rem)">Photographe patrimoine à {esc(c["nom"])}</h2>'
+                f'<p class="lede">Églises, chapelles et monuments de {esc(c["nom"])} et alentour, photographiés au sol et vus du ciel pour les mairies, paroisses, offices de tourisme et associations.</p></div>'
+                + (f'<ul class="chips">{lst}</ul>' if lst else '') +
+                f'<p class="ctas" style="margin-top:18px"><a class="btn ghost" href="{egl_dep_url(d)}">Le patrimoine {prep(d)} {DEPTS[d][1]}</a><a class="btn ghost" href="{EGL_PATH}">Une Église Un Village</a></p></div></section>')
     return EGL_CSS + f'<section class="tight" aria-labelledby="h-egl"><div class="wrap"><div class="sec-head"><span class="eyebrow">{EGL_BRAND}</span><h2 id="h-egl" style="font-size:clamp(1.8rem,3.5vw,2.4rem)">Le patrimoine de {esc(c["nom"])} en photo</h2></div><div class="egl-grid">' + ''.join(egl_card(e) for e in es) + '</div></div></section>'
 
 if __name__ == '__main__':

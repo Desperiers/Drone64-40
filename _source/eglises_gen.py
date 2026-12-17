@@ -2,7 +2,16 @@
 # Chargé par gen.py (exec dans son espace de noms) : utilise page(), esc(), DEPTS, by_slug, etc.
 # Données : eglises.json  ·  Images : /img/eglises/<fichier>.webp + <fichier>-800.webp
 
+from eglises_geo import EGL_DEPTS
 EGL_PATH = '/une-eglise-un-village/'
+def egl_dep_url(d): return EGL_PATH + DEPTS[d][0]
+def egl_geo_meta(place, lat, lon):
+    return (f'<meta name="geo.region" content="FR-NAQ"><meta name="geo.placename" content="{esc(place)}">'
+            f'<meta name="geo.position" content="{lat:.4f};{lon:.4f}"><meta name="ICBM" content="{lat:.4f}, {lon:.4f}">\n')
+def egl_city_ld(slug):
+    c = by_slug.get(slug)
+    if not c: return None
+    return {"@type": "City", "name": c['nom'], "geo": {"@type": "GeoCoordinates", "latitude": c['lat'], "longitude": c['lon']}}
 EGL_NAME = 'Une Église Un Village'
 EGL_BRAND = 'Une Église Un Village by Drone 64/40'
 EGLISES = json.load(open('eglises.json')) if os.path.exists('eglises.json') else []
@@ -94,6 +103,7 @@ def build_eglises():
 <dt>Photos au sol</dt><dd>Regards 64/40</dd><dt>Vues aériennes</dt><dd>Drone 64-40, télépilote certifié EU</dd><dt>Utiliser une photo</dt><dd><a href="/contact">Licence sur demande</a></dd></dl></aside></div></section>
 <section class="tight" aria-labelledby="h-col"><div class="wrap"><div class="sec-head"><span class="eyebrow">Galerie</span><h2 id="h-col">Les églises photographiées</h2>{chips}</div>
 {blocks or '<p>Les premières églises arrivent très bientôt.</p>'}</div></section>
+{egl_regions_html()}
 {egl_gallery()}
 <section class="tight" aria-labelledby="h-com"><div class="wrap"><div class="sec-head"><span class="eyebrow">Mairies, paroisses, associations</span><h2 id="h-com">Faire photographier votre église</h2>
 <p class="lede">Bulletin municipal, panneau patrimoine, office de tourisme, restauration ou anniversaire de la paroisse : je réalise des photos et des vidéos aériennes de votre église, avec les autorisations de vol nécessaires. Devis gratuit sous 24 h.</p></div>
@@ -101,10 +111,12 @@ def build_eglises():
 {contact_block()}'''
     coll = {"@type": "CollectionPage", "name": EGL_BRAND, "url": SITE + EGL_PATH, "about": "Patrimoine religieux des villages de Nouvelle-Aquitaine",
             "author": {"@type": "Person", "name": "Nicolas Desperiers"}, "publisher": {"@id": SITE + "/#entreprise"},
+            "spatialCoverage": [{"@type": "AdministrativeArea", "name": "Nouvelle-Aquitaine"}] + [x for x in (egl_city_ld(v['villes'][0]) for v in EGL_DEPTS.values()) if x],
             "hasPart": [{"@type": "WebPage", "name": f"{egl_titre(e)} · {egl_ville(e)}", "url": SITE + egl_url(e)} for d in order for e in by_dep[d]]}
-    page(EGL_PATH, 'Photo patrimoine : églises des Landes et du Pays basque | Une Église Un Village',
-         "Une Église Un Village by Drone 64/40 : photos du patrimoine religieux des villages des Landes, des Pyrénées-Atlantiques et de Nouvelle-Aquitaine, au sol et vues du ciel.",
-         body, cur=EGL_PATH, prio='0.8', schema=[crumbs_ld(hub), coll], img='og-drone-64-40.jpg')
+    page(EGL_PATH, 'Photographe patrimoine en Nouvelle-Aquitaine : églises | Une Église Un Village',
+         "Photos d'églises et de cathédrales en Nouvelle-Aquitaine : Landes, Pays basque, Béarn, Bordeaux, Pau, Bayonne… Patrimoine religieux au sol et vu du ciel, par Une Église Un Village.",
+         body, cur=EGL_PATH, prio='0.8', schema=[crumbs_ld(hub), coll], img='og-drone-64-40.jpg', preload=egl_geo_meta('Nouvelle-Aquitaine', 44.84, -0.58))
+    build_egl_depts(by_dep)
 
     # ---- une page par église
     for d in order:
@@ -112,7 +124,7 @@ def build_eglises():
             dslug, dname, _ = DEPTS[d]
             c, ville, titre, url = egl_commune(e), egl_ville(e), egl_titre(e), egl_url(e)
             short = titre if ville in titre else f'{titre} · {ville}'
-            items = hub + [(short, url)]
+            items = hub + [(dname, egl_dep_url(d)), (short, url)]
             h1 = f'{esc(titre[:-len(ville)])}<em>{esc(ville)}</em>' if titre.endswith(ville) else f'{esc(titre)} <em>· {esc(ville)}</em>'
             photos = e['photos']
             figs = ''.join(f'<figure>{egl_pic(p, egl_alt(e, p, i), sizes="(max-width:900px) 100vw, 900px")}'
@@ -121,7 +133,7 @@ def build_eglises():
             if not hist:
                 hist = f'<p>{esc(titre)} se dresse au cœur de {esc(ville)}, {prep(d)} {dname}. Repère du village depuis des générations, elle fait partie du patrimoine que je photographie pour {EGL_NAME}, au sol et vue du ciel.</p>'
             sheet = f'''<aside class="sheet"><h2>Fiche patrimoine</h2><dl><dt>Édifice</dt><dd>{esc(titre)}</dd><dt>Commune</dt><dd>{esc(ville)}{f" ({c['cp']})" if c.get('cp') else ''}</dd>
-<dt>Département</dt><dd>{dname} ({d})</dd>{f'<dt>Vocable</dt><dd>{esc(e["vocable"])}</dd>' if e.get('vocable') else ''}{f'<dt>Époque</dt><dd>{esc(e["epoque"])}</dd>' if e.get('epoque') else ''}{f'<dt>Protection</dt><dd>{esc(e["protection"])}</dd>' if e.get('protection') else ''}
+<dt>Département</dt><dd><a href="{egl_dep_url(d)}">{dname} ({d})</a></dd>{f'<dt>Vocable</dt><dd>{esc(e["vocable"])}</dd>' if e.get('vocable') else ''}{f'<dt>Époque</dt><dd>{esc(e["epoque"])}</dd>' if e.get('epoque') else ''}{f'<dt>Protection</dt><dd>{esc(e["protection"])}</dd>' if e.get('protection') else ''}
 <dt>Photographe</dt><dd>Nicolas Desperiers</dd><dt>Utiliser une photo</dt><dd><a href="/contact">Licence sur demande</a></dd></dl></aside>'''
             near = sorted([x for x in EGLISES if x is not e and x.get('photos') and not x['slug'].startswith('_')], key=lambda x: km((egl_lat(e), egl_lon(e)), (egl_lat(x), egl_lon(x))))[:6]
             near_html = f'<section class="tight" aria-labelledby="h-near"><div class="wrap"><div class="sec-head"><span class="eyebrow">{EGL_NAME}</span><h2 id="h-near" style="font-size:clamp(1.8rem,3.5vw,2.4rem)">D\'autres églises à découvrir</h2></div><div class="egl-grid">{"".join(egl_card(x) for x in near)}</div><p class="ctas" style="margin-top:24px"><a class="btn ghost" href="{EGL_PATH}">Toute la collection</a></p></div></section>' if near else ''
@@ -139,7 +151,10 @@ def build_eglises():
             title = f"{tw} ({d}) · photo patrimoine | {EGL_NAME}"
             if len(title) > 70: title = f"{tw} ({d}) · photo patrimoine"
             desc = f"{tw}, {dname} : photos du patrimoine religieux au sol et vues du ciel par drone. {EGL_BRAND}."
-            page(url, title, desc, body, cur=EGL_PATH, prio='0.6', img=f"eglises/{p0['fichier']}.webp", schema=[crumbs_ld(items), church])
+            church["containedInPlace"] = {"@type": "AdministrativeArea", "name": dname, "containedInPlace": {"@type": "AdministrativeArea", "name": "Nouvelle-Aquitaine"}}
+            church["hasMap"] = f"https://www.google.com/maps/search/?api=1&query={egl_lat(e)},{egl_lon(e)}"
+            page(url, title, desc, body, cur=EGL_PATH, prio='0.6', img=f"eglises/{p0['fichier']}.webp", schema=[crumbs_ld(items), church],
+                 preload=egl_geo_meta(f"{ville}, {dname}", egl_lat(e), egl_lon(e)))
             IMG_SITEMAP.append((url, [(SITE + f"/img/eglises/{p['fichier']}.webp", egl_alt(e, p, i)) for i, p in enumerate(photos)]))
 
 def egl_lat(e): return e.get('lat') or egl_commune(e).get('lat', BASE[0])
@@ -277,3 +292,73 @@ def egl_home_block():
             f'<p class="ctas" style="margin-top:20px"><a class="btn" href="{EGL_PATH}">Découvrir les églises</a></p></div></div>'
             f'<img class="logo-m" src="/img/une-eglise-un-village-logo-blanc.png" alt="" aria-hidden="true" width="854" height="738" loading="lazy">'
             f'<span class="credit">© Regards 64/40</span><span class="hint" aria-hidden="true">FAITES DÉFILER</span></div></section>' + EGL_SCROLL_JS)
+
+
+def egl_regions_html():
+    cards = ''.join(f'<a class="sector" href="{egl_dep_url(d)}"><strong>{DEPTS[d][1]}</strong><span>{esc(", ".join(by_slug[v]["nom"] for v in g["villes"][:4] if v in by_slug))}…</span></a>' for d, g in EGL_DEPTS.items())
+    big = [g['villes'][0] for g in EGL_DEPTS.values()] + ['biarritz', 'saint-jean-de-luz', 'arcachon', 'saint-emilion', 'sarlat', 'cognac', 'royan', 'dax']
+    chips = '<ul class="chips">' + ''.join(f'<li><a href="/drone-{v}">{esc(by_slug[v]["nom"])}</a></li>' for v in big if v in by_slug) + '</ul>'
+    return (f'<section class="band" aria-labelledby="h-reg-na"><div class="wrap"><div class="sec-head"><span class="eyebrow">Photographe patrimoine en Nouvelle-Aquitaine</span>'
+            f'<h2 id="h-reg-na">Partout en Nouvelle-Aquitaine</h2><p class="lede">Basé à Cauneille, dans les Landes, je photographie églises, cathédrales et abbayes dans les douze départements de la région, au sol et par drone.</p></div>'
+            f'<div class="sectors">{cards}</div><p class="zlab" style="margin-top:28px">Dans les grandes villes</p>{chips}</div></section>')
+
+def egl_simple_hero(items, h1, intro, f, w_s, w_l, alt, credit):
+    imgs = f'srcset="{f}-{w_s}.webp {w_s}w, {f}.webp {w_l}w" sizes="(min-width:1000px) 67vh, 100vw" src="{f}-{w_s}.webp"'
+    return (EGL_SCROLL + f'<section class="egl-scr" style="height:auto;--p:1;--t:1"><div class="pin" style="position:relative"><div class="bg" style="background-image:url({f}-{w_s}.webp)"></div>'
+            f'<div class="stage"><img {imgs} alt="{esc(alt)}" fetchpriority="high"></div>'
+            f'<div class="txt"><div class="wrap">{crumbs_html(items)}<h1>{h1}</h1><p class="intro">{intro}</p></div></div>'
+            f'<span class="credit">{credit}</span></div></section>')
+
+def build_egl_depts(by_dep):
+    for d, g in EGL_DEPTS.items():
+        dslug, dname, _ = DEPTS[d]
+        url = egl_dep_url(d); pre = prep(d)
+        items = [('Accueil', '/'), (EGL_NAME, EGL_PATH), (dname, url)]
+        es = by_dep.get(d, [])
+        if es:
+            p = es[0]['photos'][0]; hero = egl_simple_hero(items, f'Photographe patrimoine <em>{pre} {dname}</em>', '', f"/img/eglises/{p['fichier']}", 800, 1600, egl_alt(es[0], p, 0), '© ' + egl_credit(p))
+        else:
+            hero = egl_simple_hero(items, f'Photographe patrimoine <em>{pre} {dname}</em>', '', '/img/eglises/vitrail-lumiere-une-eglise-un-village', 1100, 1400, "Vitrail d'une église romane, Une Église Un Village", '© Regards 64/40')
+        intro = f"Églises, cathédrales et abbayes {pre} {dname} : photos du patrimoine au sol et vues du ciel par drone. {EGL_BRAND}."
+        hero = hero.replace('<p class="intro"></p>', f'<p class="intro">{esc(intro)}</p>')
+        villes = [by_slug[v] for v in g['villes'] if v in by_slug]
+        seen = set()
+        def mon_li(n, c):
+            ce = egl_for_commune(c) if c else []
+            if ce and c not in seen:
+                seen.add(c); return f'<li><a href="{egl_url(ce[0])}">{esc(n)} · photos</a></li>'
+            return f'<li><a href="/drone-{c}">{esc(n)}</a></li>' if c in by_slug else f'<li><span>{esc(n)}</span></li>'
+        mon = '<ul class="chips">' + ''.join(mon_li(n, c) for n, c in g['monuments']) + '</ul>'
+        vchips = '<ul class="chips">' + ''.join(f'<li><a href="/drone-{v["slug"]}">{esc(v["nom"])}</a></li>' for v in villes) + f'<li><a class="all" href="/zones/{dslug}">Toutes les communes {pre} {dname} →</a></li></ul>'
+        cards = (f'<div class="egl-grid">{"".join(egl_card(e) for e in es)}</div>' if es else
+                 f'<p>Les premières églises {pre} {dname} arrivent dans la collection. Votre église n\'y est pas encore ? <a href="#contact">Proposez-la moi</a>.</p>')
+        others = ''.join(f'<li><a href="{egl_dep_url(o)}">{DEPTS[o][1]}</a></li>' for o in EGL_DEPTS if o != d)
+        faq = [(f"Photographiez-vous les églises {pre} {dname} ?", f"Oui. Je photographie le patrimoine religieux {pre} {dname} au sol, en lumière naturelle, et vu du ciel avec un drone déclaré, de {villes[0]['nom']} aux plus petits villages."),
+               ("Une mairie ou une paroisse peut-elle commander des photos ?", "Oui : bulletin municipal, panneau patrimoine, office de tourisme, restauration ou anniversaire de la paroisse. Je vous envoie un devis sous 24 h, avec les droits d'utilisation précisés."),
+               ("Peut-on utiliser une photo de la collection ?", "Oui, sur demande. Chaque photo est signée Regards 64/40 ou Drone 64-40 et peut faire l'objet d'une licence d'utilisation.")]
+        body = EGL_CSS + hero + f'''
+<section aria-labelledby="h-intro"><div class="wrap split"><div class="prose"><span class="eyebrow">{EGL_NAME} · {dname}</span><h2 id="h-intro" style="margin:12px 0 18px">Le patrimoine religieux {pre} {dname}</h2>
+<p>{esc(g["txt"])}</p><h3 style="font-size:1.2rem;margin:22px 0 12px">Monuments à photographier</h3>{mon}</div>
+<aside class="sheet"><h2>{dname}</h2><dl><dt>Région</dt><dd>Nouvelle-Aquitaine</dd><dt>Grandes villes</dt><dd>{esc(", ".join(v["nom"] for v in villes[:4]))}</dd><dt>Photos au sol</dt><dd>Regards 64/40</dd><dt>Vues aériennes</dt><dd>Drone 64-40, télépilote certifié EU</dd><dt>Devis</dt><dd>Gratuit, réponse sous 24 h</dd></dl></aside></div></section>
+<section class="tight" aria-labelledby="h-egl-d"><div class="wrap"><div class="sec-head"><span class="eyebrow">La collection</span><h2 id="h-egl-d" style="font-size:clamp(1.8rem,3.5vw,2.4rem)">Églises photographiées {pre} {dname}</h2></div>{cards}</div></section>
+<section class="tight" aria-labelledby="h-villes"><div class="wrap"><div class="sec-head"><span class="eyebrow">Zone d\'intervention</span><h2 id="h-villes" style="font-size:clamp(1.8rem,3.5vw,2.4rem)">Photographe patrimoine dans les villes {pre} {dname}</h2></div>{vchips}</div></section>
+<section class="tight" aria-labelledby="h-autres"><div class="wrap"><div class="sec-head"><span class="eyebrow">Nouvelle-Aquitaine</span><h2 id="h-autres" style="font-size:clamp(1.8rem,3.5vw,2.4rem)">Les autres départements</h2></div><ul class="chips">{others}<li><a class="all" href="{EGL_PATH}">Toute la collection →</a></li></ul></div></section>
+{faq_html(faq, f"Questions sur le patrimoine {pre} {dname}")}{contact_block()}'''
+        main = villes[0]
+        svc = {"@type": "Service", "name": f"Photographe patrimoine {pre} {dname}", "serviceType": ["Photographie du patrimoine", "Prise de vue aérienne par drone"],
+               "provider": {"@id": SITE + "/#entreprise"},
+               "areaServed": [{"@type": "AdministrativeArea", "name": dname, "containedInPlace": {"@type": "AdministrativeArea", "name": "Nouvelle-Aquitaine"}}] + [x for x in (egl_city_ld(v['slug']) for v in villes) if x]}
+        coll = {"@type": "CollectionPage", "name": f"{EGL_NAME} · {dname}", "url": SITE + url, "isPartOf": {"@type": "CollectionPage", "url": SITE + EGL_PATH},
+                "hasPart": [{"@type": "WebPage", "url": SITE + egl_url(e), "name": egl_titre(e)} for e in es]}
+        title = f"Photographe patrimoine {pre} {dname} : églises et monuments | {EGL_NAME}"
+        if len(title) > 75: title = f"Photographe patrimoine {pre} {dname} | {EGL_NAME}"
+        desc = f"Photos d'églises, cathédrales et abbayes {pre} {dname} ({', '.join(v['nom'] for v in villes[:3])}…), au sol et par drone. {EGL_BRAND}."
+        page(url, title, desc, body, cur=EGL_PATH, prio='0.7', schema=[crumbs_ld(items), coll, svc, faq_ld(faq)],
+             preload=egl_geo_meta(f"{main['nom']}, {dname}", main['lat'], main['lon']))
+
+EGL_MON_BY_CITY = {}
+for _d, _g in EGL_DEPTS.items():
+    for _n, _c in _g['monuments']:
+        if _c: EGL_MON_BY_CITY.setdefault(_c, []).append((_n, _d))
+for _d, _g in EGL_DEPTS.items():
+    for _v in _g['villes']: EGL_MON_BY_CITY.setdefault(_v, [])
