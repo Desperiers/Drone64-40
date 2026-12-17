@@ -95,6 +95,18 @@ SERVICES = {
 }
 
 SECTORS = {
+'photographe-patrimoine': dict(
+  name='Patrimoine', sub="Églises, châteaux, bastides : photo patrimoine au sol et vue du ciel", img='patrimoine-vitrail-eglise',
+  title="Photographe patrimoine : églises et monuments | Landes, Pays basque | Drone 64-40",
+  desc="Photo et vidéo du patrimoine en Nouvelle-Aquitaine : églises, châteaux, bastides, ponts. Prises de vue au sol et par drone pour mairies, paroisses, offices de tourisme et associations.",
+  h1="Photographe <em>patrimoine</em>",
+  intro="Églises de village, cathédrales, châteaux, bastides et ponts : je photographie et je filme le patrimoine des Landes, du Pays basque, du Béarn et de toute la Nouvelle-Aquitaine, au sol et vu du ciel.",
+  points=[("Églises et chapelles", "Nefs, vitraux, retables et clochers, photographiés en lumière naturelle avec un traitement HDR soigné."),
+          ("Vues aériennes", "Le monument dans son village ou son paysage, avec un drone déclaré et des vols préparés selon la réglementation."),
+          ("Journées du patrimoine", "Photos et vidéos pour annoncer l'événement, puis un reportage le jour même pour vos réseaux."),
+          ("Restauration et archives", "Un état des lieux en images avant, pendant et après les travaux, pour vos dossiers et votre communication.")],
+  body="<p>Le patrimoine est aussi mon projet personnel : avec <a href=\"/une-eglise-un-village/\">Une Église Un Village</a>, je photographie les églises de nos villages, de Pouillon à Saint-Jean-de-Luz et jusqu'à la cathédrale Saint-André de Bordeaux. <a href=\"/une-eglise-un-village/\">Voir la collection</a>.</p><p>Mairies, paroisses, offices de tourisme et associations : je vous propose des photos prêtes pour vos panneaux, bulletins, sites et réseaux, avec les droits d'utilisation précisés dans le devis.</p>",
+  review=None),
 'drone-immobilier-landes': dict(
   name='Immobilier', sub="Photos et vidéo aérienne pour agences et particuliers", img='lac-ile-sable-landes-drone',
   title="Photo et vidéo drone immobilier dans les Landes | Drone 64-40",
@@ -141,6 +153,8 @@ SECTORS = {
   body="<p>Chalosse, Tursan, Armagnac, Jurançon, Irouléguy, Pays d'Orthe : je travaille au cœur de ces terroirs et je sais en montrer la beauté.</p><p>Les prises de vue se font tôt le matin ou en fin de journée, quand la lumière rasante révèle les reliefs et les cultures.</p>",
   review=None),
 }
+
+SECTORS['photographe-patrimoine'] = SECTORS.pop('photographe-patrimoine')  # en dernier
 
 DEPTS = {
 '40': ('landes','Landes',"Ma base est à Cauneille, au sud des Landes. De la côte de surf aux collines de Chalosse, des lacs du Born à la forêt de la Grande Lande, j'interviens dans tout le département, souvent dans la journée."),

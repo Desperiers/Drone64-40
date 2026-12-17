@@ -120,7 +120,7 @@ a.card:hover h3{color:var(--accent)}
 /* Bande foncée */
 .band{background:var(--deep);color:var(--deep-fg)}
 .band .lede{color:var(--deep-muted)}
-.sectors{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--deep-line)}
+.sectors{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--deep-line)}
 .sector{padding:24px 18px 26px 0;border-right:1px solid var(--deep-line);text-decoration:none;display:grid;gap:8px;align-content:start;min-width:0}
 .sector:last-child{border-right:0}
 .sector+.sector{padding-left:18px}

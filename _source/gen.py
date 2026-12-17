@@ -460,12 +460,12 @@ def build_sectors():
 <section aria-labelledby="h-p"><div class="wrap"><div class="sec-head"><span class="eyebrow">{esc(s["name"])}</span><h2 id="h-p">Ce que je réalise</h2></div>{pts}</div></section>
 <section class="tight"><div class="wrap prose">{s["body"]}<p>Voir aussi : <a href="/videaste/">vidéo</a> · <a href="/photographe/">photographie</a> · <a href="/drone/">drone</a> · <a href="/community-manager/">community management</a>.</p></div></section>
 {('<section class="tight"><div class="wrap">' + pgrid(s['photos']) + '</div></section>') if s.get('photos') else ''}{rv}
-<section class="band"><div class="wrap"><div class="sec-head"><span class="eyebrow">Autres secteurs</span><h2 style="font-size:clamp(1.8rem,3.5vw,2.4rem)">Je travaille aussi avec</h2></div><div class="sectors" style="grid-template-columns:repeat(4,1fr)">{others}</div></div></section>
+<section class="band"><div class="wrap"><div class="sec-head"><span class="eyebrow">Autres secteurs</span><h2 style="font-size:clamp(1.8rem,3.5vw,2.4rem)">Je travaille aussi avec</h2></div><div class="sectors" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">{others}</div></div></section>
 {faq_html(faq)}{contact_block()}'''
         page(path, s['title'], s['desc'], body, cur='/secteurs', prio='0.8', schema=[crumbs_ld(items), faq_ld(faq)])
-    body = phero(hub_items, 'Les secteurs <em>que je filme</em>', "Immobilier, restauration et hôtellerie, événements, collectivités et agriculture : chaque métier a ses contraintes et ses codes. Voici comment je travaille avec chacun.", 'drones-dji-fpv', 'Drones prêts au décollage', ctas=False) + \
+    body = phero(hub_items, 'Les secteurs <em>que je filme</em>', "Immobilier, restauration et hôtellerie, événements, collectivités, agriculture et patrimoine : chaque métier a ses contraintes et ses codes. Voici comment je travaille avec chacun.", 'drones-dji-fpv', 'Drones prêts au décollage', ctas=False) + \
         '<section><div class="wrap"><div class="cards c3">' + ''.join(f'<a class="card" href="/{k}">{pic(v["img"], v["name"], sizes="(max-width:620px) 100vw, 33vw")}<div class="in"><h3>{esc(v["name"])}</h3><p>{esc(v["intro"])}</p><span class="go">Voir le secteur →</span></div></a>' for k, v in SECTORS.items()) + '</div></div></section>' + contact_block()
-    page('/secteurs/', 'Secteurs : immobilier, restaurants, événements, collectivités | Drone 64-40', "Photo, vidéo, drone et community management adaptés à votre secteur : immobilier, restaurants et hôtels, événements, collectivités, agriculture.", body, cur='/secteurs', prio='0.7', schema=[crumbs_ld(hub_items)])
+    page('/secteurs/', 'Secteurs : immobilier, restaurants, événements, patrimoine | Drone 64-40', "Photo, vidéo, drone et community management adaptés à votre secteur : immobilier, restaurants et hôtels, événements, collectivités, agriculture et patrimoine.", body, cur='/secteurs', prio='0.7', schema=[crumbs_ld(hub_items)])
 
 # ---------------------------------------------------------------- villes
 def nearest(c, n=8):
