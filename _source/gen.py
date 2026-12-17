@@ -135,7 +135,7 @@ def footer():
 <a href="/regards/" style="display:inline-flex;align-items:center;gap:10px;margin-top:6px"><img src="/img/regards-64-40-logo-blanc.png" alt="Regards 64/40" width="64" height="54" loading="lazy"><span>Photos signées Regards 64/40</span></a>
 <a href="/une-eglise-un-village/" style="display:inline-flex;align-items:center;gap:10px;margin-top:10px"><img src="/img/une-eglise-un-village-logo-blanc.png" alt="Une Église Un Village" width="64" height="55" loading="lazy"><span>Une Église Un Village</span></a></div>
 <div><h4>Métiers</h4><ul><li><a href="/videaste/">Vidéaste</a></li><li><a href="/photographe/">Photographe</a></li><li><a href="/drone/">Pilote drone</a></li><li><a href="/community-manager/">Community manager</a></li><li><a href="/formation-drone">Formation drone</a></li></ul></div>
-<div><h4>Secteurs</h4><ul>{''.join(f'<li><a href="/{k}">{esc(v["name"])}</a></li>' for k, v in SECTORS.items())}</ul></div>
+<div><h4>Secteurs</h4><ul>{''.join(f'<li><a href="{SECTORS[k].get('url', '/' + k)}">{esc(v["name"])}</a></li>' for k, v in SECTORS.items())}</ul></div>
 <div><h4>Zones</h4><ul>{dep_links}<li><a href="/zones/">Toute la Nouvelle-Aquitaine</a></li></ul></div>
 <div><h4>Infos</h4><ul><li><a href="/a-propos">À propos</a></li><li><a href="/realisations">Réalisations</a></li><li><a href="/faq">FAQ</a></li><li><a href="/contact">Contact</a></li><li><a href="/regards/">Regards 64/40</a></li><li><a href="/une-eglise-un-village/">Une Église Un Village</a></li></ul></div>
 </div><div class="wrap legal">Villes fréquentes : {' · '.join(f'<a href="/drone-{s}">{esc(by_slug[s]["nom"])}</a>' for s in top)}<br>© {datetime.date.today().year} Drone 64-40 · SASU · <a href="/mentions-legales">Mentions légales</a></div></footer>'''
@@ -304,7 +304,7 @@ def service_cards(exclude=None, c3=False):
 
 def sectors_band(title='Une page par métier', lede="Chaque secteur a ses contraintes : un service en cours, une vente à boucler, une foule à survoler. Voici comment je travaille avec le vôtre."):
     return f'<section class="band" aria-labelledby="h-sect"><div class="wrap"><div class="sec-head"><span class="eyebrow">Secteurs</span><h2 id="h-sect">{title}</h2><p class="lede">{lede}</p></div><div class="sectors">' + \
-        ''.join(f'<a class="sector" href="/{k}"><strong>{esc(v["name"])}</strong><span>{esc(v["sub"])}</span></a>' for k, v in SECTORS.items()) + '</div></div></section>'
+        ''.join(f'<a class="sector" href="{SECTORS[k].get('url', '/' + k)}"><strong>{esc(v["name"])}</strong><span>{esc(v["sub"])}</span></a>' for k, v in SECTORS.items()) + '</div></div></section>'
 
 def reviews_html(n=4):
     return '<section aria-labelledby="h-avis"><div class="wrap"><div class="sec-head"><span class="eyebrow">Avis Google</span><div class="score"><b>5,0</b><span class="stars" aria-label="5 étoiles sur 5">★★★★★</span><span class="lede">sur 5 avis Google</span></div><h2 id="h-avis" style="font-size:clamp(1.8rem,3.5vw,2.4rem)">Ce qu\'en disent les clients</h2></div><div class="reviews">' + \
@@ -449,10 +449,14 @@ def build_sectors():
     hub_items = [('Accueil', '/'), ('Secteurs', '/secteurs/')]
     for k, s in SECTORS.items():
         path = f'/{k}'
+        if s.get('url'):
+            u = s['url']
+            open(OUT + path + '.html', 'w').write(f'<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>{esc(s["name"])} | Drone 64-40</title><link rel="canonical" href="{SITE}{u}"><meta name="robots" content="noindex,follow"><meta http-equiv="refresh" content="0; url={u}"><script>location.replace("{u}")</script></head><body><p><a href="{u}">{esc(s["name"])}</a></p></body></html>')
+            continue
         items = hub_items + [(s['name'], path)]
         pts = '<div class="offers">' + ''.join(f'<div class="offer"><strong>{esc(a)}</strong><span>{esc(b)}</span></div>' for a, b in s['points']) + '</div>'
         rv = f'<section class="tight"><div class="wrap narrow"><figure class="rv"><blockquote>« {esc(s["review"][0])} »</blockquote><figcaption>{esc(s["review"][1])} · avis Google</figcaption></figure></div></section>' if s['review'] else ''
-        others = ''.join(f'<a class="sector" href="/{o}"><strong>{esc(v["name"])}</strong><span>{esc(v["sub"])}</span></a>' for o, v in SECTORS.items() if o != k)
+        others = ''.join(f'<a class="sector" href="{v.get('url', '/' + o)}"><strong>{esc(v["name"])}</strong><span>{esc(v["sub"])}</span></a>' for o, v in SECTORS.items() if o != k)
         faq = [("Intervenez-vous partout en Nouvelle-Aquitaine ?", "Oui. Je suis basé à Cauneille, dans le sud des Landes, et j'interviens surtout dans les Landes et les Pyrénées-Atlantiques, mais aussi dans toute la région sur devis."),
                ("Pouvez-vous combiner photo, vidéo et drone ?", "Oui, c'est l'intérêt de travailler avec moi : une seule personne, un seul devis et une seule journée de tournage pour tous vos besoins visuels."),
                ("Comment obtenir un devis ?", "Décrivez votre projet par téléphone, par email ou avec le formulaire. Je vous réponds sous 24 h avec un prix ferme.")]
@@ -464,7 +468,7 @@ def build_sectors():
 {faq_html(faq)}{contact_block()}'''
         page(path, s['title'], s['desc'], body, cur='/secteurs', prio='0.8', schema=[crumbs_ld(items), faq_ld(faq)])
     body = phero(hub_items, 'Les secteurs <em>que je filme</em>', "Immobilier, restauration et hôtellerie, événements, collectivités, agriculture et patrimoine : chaque métier a ses contraintes et ses codes. Voici comment je travaille avec chacun.", 'drones-dji-fpv', 'Drones prêts au décollage', ctas=False) + \
-        '<section><div class="wrap"><div class="cards c3">' + ''.join(f'<a class="card" href="/{k}">{pic(v["img"], v["name"], sizes="(max-width:620px) 100vw, 33vw")}<div class="in"><h3>{esc(v["name"])}</h3><p>{esc(v["intro"])}</p><span class="go">Voir le secteur →</span></div></a>' for k, v in SECTORS.items()) + '</div></div></section>' + contact_block()
+        '<section><div class="wrap"><div class="cards c3">' + ''.join(f'<a class="card" href="{SECTORS[k].get('url', '/' + k)}">{pic(v["img"], v["name"], sizes="(max-width:620px) 100vw, 33vw")}<div class="in"><h3>{esc(v["name"])}</h3><p>{esc(v["intro"])}</p><span class="go">Voir le secteur →</span></div></a>' for k, v in SECTORS.items()) + '</div></div></section>' + contact_block()
     page('/secteurs/', 'Secteurs : immobilier, restaurants, événements, patrimoine | Drone 64-40', "Photo, vidéo, drone et community management adaptés à votre secteur : immobilier, restaurants et hôtels, événements, collectivités, agriculture et patrimoine.", body, cur='/secteurs', prio='0.7', schema=[crumbs_ld(hub_items)])
 
 # ---------------------------------------------------------------- villes

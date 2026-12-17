@@ -96,7 +96,7 @@ SERVICES = {
 
 SECTORS = {
 'photographe-patrimoine': dict(
-  name='Patrimoine', sub="Églises, châteaux, bastides : photo patrimoine au sol et vue du ciel", img='patrimoine-vitrail-eglise',
+  url='/une-eglise-un-village/', name='Patrimoine', sub="Églises, châteaux, bastides : photo patrimoine au sol et vue du ciel", img='patrimoine-vitrail-eglise',
   title="Photographe patrimoine : églises et monuments | Landes, Pays basque | Drone 64-40",
   desc="Photo et vidéo du patrimoine en Nouvelle-Aquitaine : églises, châteaux, bastides, ponts. Prises de vue au sol et par drone pour mairies, paroisses, offices de tourisme et associations.",
   h1="Photographe <em>patrimoine</em>",
