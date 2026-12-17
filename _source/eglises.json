@@ -106,6 +106,22 @@
     "type": "sol",
     "w": 1600,
     "h": 2000
+   },
+   {
+    "fichier": "eglise-saint-jean-de-luz-pyrenees-atlantiques-photo-3",
+    "source": "3.jpg",
+    "type": "sol",
+    "w": 1600,
+    "h": 2400,
+    "date": "2026-12-06"
+   },
+   {
+    "fichier": "eglise-saint-jean-de-luz-pyrenees-atlantiques-photo-4",
+    "source": "4.jpg",
+    "type": "sol",
+    "w": 1600,
+    "h": 2400,
+    "date": "2026-12-06"
    }
   ]
  },
@@ -128,6 +144,142 @@
     "type": "sol",
     "w": 1600,
     "h": 2400
+   }
+  ]
+ },
+ {
+  "slug": "eglise-bordeaux",
+  "commune": "bordeaux",
+  "nom": null,
+  "histoire": [],
+  "photos": [
+   {
+    "fichier": "eglise-bordeaux-gironde-photo-1",
+    "source": "1.png",
+    "type": "sol",
+    "w": 1600,
+    "h": 2400
+   }
+  ]
+ },
+ {
+  "slug": "eglise-habas",
+  "commune": "habas",
+  "nom": null,
+  "histoire": [],
+  "photos": [
+   {
+    "fichier": "eglise-habas-landes-photo-1",
+    "source": "1.jpg",
+    "type": "sol",
+    "w": 1600,
+    "h": 2400,
+    "date": "2026-11-16"
+   },
+   {
+    "fichier": "eglise-habas-landes-photo-2",
+    "source": "2.jpg",
+    "type": "sol",
+    "w": 1600,
+    "h": 2578,
+    "date": "2026-11-16"
+   }
+  ]
+ },
+ {
+  "slug": "_galerie",
+  "ville": "_galerie",
+  "dep": "40",
+  "nom": null,
+  "histoire": [],
+  "photos": [
+   {
+    "fichier": "eglise-village-sud-ouest-photo-1",
+    "source": "g01.png",
+    "type": "sol",
+    "w": 1600,
+    "h": 2400
+   },
+   {
+    "fichier": "eglise-village-sud-ouest-photo-2",
+    "source": "g02.jpg",
+    "type": "sol",
+    "w": 1111,
+    "h": 1416
+   },
+   {
+    "fichier": "eglise-village-sud-ouest-photo-3",
+    "source": "g03.jpg",
+    "type": "sol",
+    "w": 1124,
+    "h": 1399
+   },
+   {
+    "fichier": "eglise-village-sud-ouest-photo-4",
+    "source": "g04.jpg",
+    "type": "sol",
+    "w": 1600,
+    "h": 2400,
+    "date": "2026-12-14"
+   },
+   {
+    "fichier": "eglise-village-sud-ouest-photo-5",
+    "source": "g05.png",
+    "type": "sol",
+    "w": 1600,
+    "h": 2400
+   },
+   {
+    "fichier": "eglise-village-sud-ouest-photo-6",
+    "source": "g06.png",
+    "type": "sol",
+    "w": 1600,
+    "h": 2400
+   },
+   {
+    "fichier": "eglise-village-sud-ouest-photo-7",
+    "source": "g07.png",
+    "type": "sol",
+    "w": 1600,
+    "h": 2400
+   },
+   {
+    "fichier": "eglise-village-sud-ouest-photo-8",
+    "source": "g08.jpg",
+    "type": "sol",
+    "w": 1600,
+    "h": 2400,
+    "date": "2026-10-21"
+   },
+   {
+    "fichier": "eglise-village-sud-ouest-photo-9",
+    "source": "g09.jpg",
+    "type": "sol",
+    "w": 1600,
+    "h": 2400,
+    "date": "2026-10-21"
+   },
+   {
+    "fichier": "eglise-village-sud-ouest-photo-10",
+    "source": "g10.jpg",
+    "type": "sol",
+    "w": 1600,
+    "h": 2400,
+    "date": "2026-12-12"
+   },
+   {
+    "fichier": "eglise-village-sud-ouest-photo-11",
+    "source": "g11.png",
+    "type": "sol",
+    "w": 1362,
+    "h": 2048
+   },
+   {
+    "fichier": "eglise-village-sud-ouest-photo-12",
+    "source": "g12.png",
+    "type": "sol",
+    "w": 1600,
+    "h": 1066
    }
   ]
  }

@@ -65,10 +65,11 @@ for folder in sorted(os.listdir(SRC)):
     if not os.path.isdir(fp) or folder.startswith('.'): continue
     files = sorted(f for f in os.listdir(fp) if f.lower().endswith(EXT) and not f.startswith('.'))
     if not files: continue
-    c = find_city(folder)
+    gal = folder == '_galerie'
+    c = None if gal else find_city(folder)
     ville = c['nom'] if c else folder.strip()
     dep = c['dep'] if c else '40'
-    slug = 'eglise-' + (c['slug'] if c else norm(folder))
+    slug = '_galerie' if gal else 'eglise-' + (c['slug'] if c else norm(folder))
     e = by.get(slug) or {'slug': slug, 'commune': c['slug'] if c else None, 'ville': None if c else ville, 'dep': None if c else dep, 'nom': None, 'histoire': [], 'photos': []}
     e = {k: v for k, v in e.items() if v is not None or k in ('nom',)}
     known = {p.get('source') for p in e['photos']}
@@ -85,8 +86,8 @@ for folder in sorted(os.listdir(SRC)):
         g = gps(exif) if kind == 'drone' else None
         im = ImageOps.exif_transpose(im).convert('RGB')
         n += 1
-        name = f"{slug}-{norm(DEPN[dep])}-{'drone' if kind == 'drone' else 'photo'}-{n}"
-        title = f"{e.get('nom') or 'Église de ' + ville} à {ville} ({DEPN[dep]})"
+        name = f"eglise-village-sud-ouest-photo-{n}" if gal else f"{slug}-{norm(DEPN[dep])}-{'drone' if kind == 'drone' else 'photo'}-{n}"
+        title = "Église de village du Sud-Ouest, Une Église Un Village" if gal else f"{e.get('nom') or 'Église de ' + ville} à {ville} ({DEPN[dep]})"
         credit = 'Drone 64-40' if kind == 'drone' else 'Regards 64/40'
         for w, suf in ((1600, ''), (800, '-800')):
             r = im.copy(); r.thumbnail((w, w * 2))

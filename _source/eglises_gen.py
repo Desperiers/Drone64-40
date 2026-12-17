@@ -74,7 +74,7 @@ def build_eglises():
     hub = [('Accueil', '/'), (EGL_NAME, EGL_PATH)]
     by_dep = {}
     for e in EGLISES:
-        if e.get('photos'): by_dep.setdefault(egl_dep(e), []).append(e)
+        if e.get('photos') and not e['slug'].startswith('_'): by_dep.setdefault(egl_dep(e), []).append(e)
     for d in by_dep: by_dep[d].sort(key=lambda e: egl_ville(e))
     order = [d for d in DEPTS if d in by_dep]
     nb_e = sum(len(v) for v in by_dep.values())
@@ -94,6 +94,7 @@ def build_eglises():
 <dt>Photos au sol</dt><dd>Regards 64/40</dd><dt>Vues aériennes</dt><dd>Drone 64-40, télépilote certifié EU</dd><dt>Utiliser une photo</dt><dd><a href="/contact">Licence sur demande</a></dd></dl></aside></div></section>
 <section class="tight" aria-labelledby="h-col"><div class="wrap"><div class="sec-head"><span class="eyebrow">Galerie</span><h2 id="h-col">Les églises photographiées</h2>{chips}</div>
 {blocks or '<p>Les premières églises arrivent très bientôt.</p>'}</div></section>
+{egl_gallery()}
 <section class="tight" aria-labelledby="h-com"><div class="wrap"><div class="sec-head"><span class="eyebrow">Mairies, paroisses, associations</span><h2 id="h-com">Faire photographier votre église</h2>
 <p class="lede">Bulletin municipal, panneau patrimoine, office de tourisme, restauration ou anniversaire de la paroisse : je réalise des photos et des vidéos aériennes de votre église, avec les autorisations de vol nécessaires. Devis gratuit sous 24 h.</p></div>
 <p class="ctas"><a class="btn" href="#contact">Demander un devis</a><a class="btn ghost" href="/drone-collectivites">Drone pour les collectivités</a></p></div></section>
@@ -122,7 +123,7 @@ def build_eglises():
             sheet = f'''<aside class="sheet"><h2>Fiche patrimoine</h2><dl><dt>Édifice</dt><dd>{esc(titre)}</dd><dt>Commune</dt><dd>{esc(ville)}{f" ({c['cp']})" if c.get('cp') else ''}</dd>
 <dt>Département</dt><dd>{dname} ({d})</dd>{f'<dt>Vocable</dt><dd>{esc(e["vocable"])}</dd>' if e.get('vocable') else ''}{f'<dt>Époque</dt><dd>{esc(e["epoque"])}</dd>' if e.get('epoque') else ''}{f'<dt>Protection</dt><dd>{esc(e["protection"])}</dd>' if e.get('protection') else ''}
 <dt>Photographe</dt><dd>Nicolas Desperiers</dd><dt>Utiliser une photo</dt><dd><a href="/contact">Licence sur demande</a></dd></dl></aside>'''
-            near = sorted([x for x in EGLISES if x is not e and x.get('photos')], key=lambda x: km((egl_lat(e), egl_lon(e)), (egl_lat(x), egl_lon(x))))[:6]
+            near = sorted([x for x in EGLISES if x is not e and x.get('photos') and not x['slug'].startswith('_')], key=lambda x: km((egl_lat(e), egl_lon(e)), (egl_lat(x), egl_lon(x))))[:6]
             near_html = f'<section class="tight" aria-labelledby="h-near"><div class="wrap"><div class="sec-head"><span class="eyebrow">{EGL_NAME}</span><h2 id="h-near" style="font-size:clamp(1.8rem,3.5vw,2.4rem)">D\'autres églises à découvrir</h2></div><div class="egl-grid">{"".join(egl_card(x) for x in near)}</div><p class="ctas" style="margin-top:24px"><a class="btn ghost" href="{EGL_PATH}">Toute la collection</a></p></div></section>' if near else ''
             commune_link = f'<p>Besoin d\'images de la commune ? <a href="/drone-{c["slug"]}">Photographe, vidéaste et drone à {esc(ville)}</a>.</p>' if c else ''
             p0 = photos[0]
@@ -144,6 +145,17 @@ def build_eglises():
 def egl_lat(e): return e.get('lat') or egl_commune(e).get('lat', BASE[0])
 def egl_lon(e): return e.get('lon') or egl_commune(e).get('lon', BASE[1])
 def egl_for_commune(slug): return [e for e in EGLISES if e.get('commune') == slug and e.get('photos')]
+
+GAL_ALTS = ["Chœur et vitraux d'une église de village du Sud-Ouest", "Nef d'une église de village, lumière des vitraux",
+            "Retable et chapelle d'une église du Sud-Ouest", "Intérieur d'une église de village de Nouvelle-Aquitaine"]
+def egl_gallery():
+    g = next((e for e in EGLISES if e['slug'] == '_galerie'), None)
+    if not g or not g.get('photos'): return ''
+    figs = ''.join(f'<figure>{egl_pic(p, p.get("alt") or GAL_ALTS[i % len(GAL_ALTS)], sizes="(max-width:640px) 100vw, 33vw")}</figure>' for i, p in enumerate(g['photos']))
+    return (f'<section class="tight" aria-labelledby="h-fil"><div class="wrap"><div class="sec-head"><span class="eyebrow">Galerie</span><h2 id="h-fil">Au fil des villages</h2>'
+            f'<p class="lede">Chœurs, nefs, retables, crèches et lumières de vitraux : d\'autres églises photographiées au fil de mes déplacements, dans les Landes, au Pays basque et en Béarn.</p></div>'
+            f'<div class="pgrid">{figs}</div></div></section>')
+
 
 def build_image_sitemap():
     if not IMG_SITEMAP: return
