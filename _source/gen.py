@@ -132,7 +132,8 @@ def footer():
     return f'''<footer><div class="wrap cols">
 <div><a class="brand" href="/">DRONE <span>64-40</span></a><p style="max-width:34ch">Photographe, vidéaste, pilote drone et community manager à Cauneille, dans les Landes. Interventions dans toute la Nouvelle-Aquitaine.</p>
 <p><a href="tel:{PHONE_INTL}">{PHONE}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></p>{socials_html()}<p class="ftot"><b>{nb(TOTAL_FOLLOWERS)}</b> abonnés sur {len(SOCIALS)} réseaux</p>
-<a href="/regards/" style="display:inline-flex;align-items:center;gap:10px;margin-top:6px"><img src="/img/regards-64-40-logo-blanc.png" alt="Regards 64/40" width="64" height="54" loading="lazy"><span>Photos signées Regards 64/40</span></a></div>
+<a href="/regards/" style="display:inline-flex;align-items:center;gap:10px;margin-top:6px"><img src="/img/regards-64-40-logo-blanc.png" alt="Regards 64/40" width="64" height="54" loading="lazy"><span>Photos signées Regards 64/40</span></a>
+<a href="/une-eglise-un-village/" style="display:inline-flex;align-items:center;gap:10px;margin-top:10px"><img src="/img/une-eglise-un-village-logo-blanc.png" alt="Une Église Un Village" width="64" height="55" loading="lazy"><span>Une Église Un Village</span></a></div>
 <div><h4>Métiers</h4><ul><li><a href="/videaste/">Vidéaste</a></li><li><a href="/photographe/">Photographe</a></li><li><a href="/drone/">Pilote drone</a></li><li><a href="/community-manager/">Community manager</a></li><li><a href="/formation-drone">Formation drone</a></li></ul></div>
 <div><h4>Secteurs</h4><ul>{''.join(f'<li><a href="/{k}">{esc(v["name"])}</a></li>' for k, v in SECTORS.items())}</ul></div>
 <div><h4>Zones</h4><ul>{dep_links}<li><a href="/zones/">Toute la Nouvelle-Aquitaine</a></li></ul></div>
@@ -378,6 +379,7 @@ def build_home():
 {films_html(ALL_FILMS, 'Films', 'Mes derniers films', "Drone, sport, entreprise, événement : quatre films récents, tournés et montés par mes soins. Lancez-les, le son est d'origine.", 'h-films')}
 {sectors_band()}
 {fly(HOME_FLY, 'Réalisations', "Vu d'en haut, entre Adour et océan", 'h-real')}
+{egl_home_block()}
 <section aria-labelledby="h-method" class="tight"><div class="wrap"><div class="sec-head"><span class="eyebrow">Déroulé d'un projet</span><h2 id="h-method">Du devis à la diffusion</h2></div>
 <ol class="steps"><li><strong>Devis en 24 h</strong><span>Vous décrivez le projet, je vous envoie un prix ferme.</span></li><li><strong>Repérage &amp; préparation</strong><span>Météo, lumière, zones de vol : je prépare le tournage et les démarches.</span></li><li><strong>Tournage</strong><span>Au sol et en drone, le même jour, avec une seule personne.</span></li><li><strong>Montage &amp; diffusion</strong><span>Étalonnage, formats web et réseaux, puis publication et suivi si vous le souhaitez.</span></li></ol></div></section>
 <section class="band" aria-labelledby="h-about"><div class="wrap about">{pic('nicolas-desperiers-portrait', 'Portrait de Nicolas Desperiers avec son appareil photo, son drone et son ordinateur', sizes='(max-width:780px) 100vw, 40vw')}

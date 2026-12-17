@@ -264,3 +264,16 @@ def egl_static_hero(e, items, h1, intro):
             f'<div class="stage"><img {imgs} alt="{esc(egl_alt(e, p, 0))}" fetchpriority="high"></div>'
             f'<div class="txt"><div class="wrap">{crumbs_html(items)}<h1>{h1}</h1><p class="intro">{intro}</p></div></div>'
             f'<span class="credit">© {egl_credit(p)}</span></div></section>')
+
+def egl_home_block():
+    a = "Vitrail en losanges d'une église romane qui s'allume sur un mur de pierre, Une Église Un Village by Drone 64/40"
+    on, off = '/img/eglises/vitrail-lumiere-une-eglise-un-village', '/img/eglises/vitrail-eteint-une-eglise-un-village'
+    ss = lambda b: f'srcset="{b}-1100.webp 733w, {b}.webp 1400w" sizes="(min-width:1000px) 67vh, 100vw" src="{b}-1100.webp" loading="lazy" decoding="async"'
+    return (EGL_SCROLL + f'<section class="egl-scr" data-egl-scroll aria-labelledby="h-egl-home"><div class="pin">'
+            f'<div class="stage"><img {ss(off)} alt="" aria-hidden="true"><img class="on" {ss(on)} alt="{esc(a)}"><span class="glow"></span></div>'
+            f'<div class="txt"><div class="wrap"><img class="logo" src="/img/une-eglise-un-village-logo-blanc.png" alt="Logo Une Église Un Village by Drone 64/40" width="854" height="738" loading="lazy">'
+            f'<span class="eyebrow" style="color:rgba(255,255,255,.7)">Projet patrimoine</span><h2 id="h-egl-home" style="color:#fff;margin:10px 0 14px">Une Église <em>Un Village</em></h2>'
+            f'<p class="intro">Les églises de nos villages photographiées au sol et vues du ciel, des Landes au Pays basque et jusqu\'à Bordeaux. Une collection de photos patrimoine qui grandit à chaque déplacement.</p>'
+            f'<p class="ctas" style="margin-top:20px"><a class="btn" href="{EGL_PATH}">Découvrir les églises</a></p></div></div>'
+            f'<img class="logo-m" src="/img/une-eglise-un-village-logo-blanc.png" alt="" aria-hidden="true" width="854" height="738" loading="lazy">'
+            f'<span class="credit">© Regards 64/40</span><span class="hint" aria-hidden="true">FAITES DÉFILER</span></div></section>' + EGL_SCROLL_JS)
