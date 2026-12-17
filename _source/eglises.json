@@ -150,17 +150,39 @@
  {
   "slug": "eglise-bordeaux",
   "commune": "bordeaux",
-  "nom": null,
-  "histoire": [],
+  "nom": "Cathédrale Saint-André",
+  "histoire": [
+   "Consacrée en 1096 par le pape Urbain II, la cathédrale Saint-André est la grande église gothique de Bordeaux. L'essentiel de l'édifice actuel date des XIIIe et XIVe siècles, avec son chœur élancé et ses hautes verrières.",
+   "C'est ici qu'Aliénor d'Aquitaine épousa le futur roi Louis VII en 1137. Étape des chemins de Saint-Jacques-de-Compostelle, la cathédrale est inscrite au patrimoine mondial de l'UNESCO. Son clocher, la tour Pey-Berland, se dresse à part, à quelques pas du chevet."
+  ],
   "photos": [
+   {
+    "fichier": "eglise-bordeaux-gironde-photo-3",
+    "source": "choeur.png",
+    "type": "sol",
+    "w": 1033,
+    "h": 1522,
+    "alt": "Chœur gothique de la cathédrale Saint-André de Bordeaux, vitraux et grille dorée"
+   },
    {
     "fichier": "eglise-bordeaux-gironde-photo-1",
     "source": "1.png",
     "type": "sol",
     "w": 1600,
-    "h": 2400
+    "h": 2400,
+    "alt": "Chapelle et vitraux de la cathédrale Saint-André de Bordeaux"
+   },
+   {
+    "fichier": "eglise-bordeaux-gironde-photo-2",
+    "source": "chapelle-peinte.jpg",
+    "type": "sol",
+    "w": 1124,
+    "h": 1399,
+    "alt": "Chapelle aux décors peints et retable de la cathédrale Saint-André de Bordeaux"
    }
-  ]
+  ],
+  "epoque": "XIe – XIVe siècle",
+  "protection": "Monument historique · UNESCO"
  },
  {
   "slug": "eglise-habas",
@@ -199,20 +221,6 @@
     "type": "sol",
     "w": 1600,
     "h": 2400
-   },
-   {
-    "fichier": "eglise-village-sud-ouest-photo-2",
-    "source": "g02.jpg",
-    "type": "sol",
-    "w": 1111,
-    "h": 1416
-   },
-   {
-    "fichier": "eglise-village-sud-ouest-photo-3",
-    "source": "g03.jpg",
-    "type": "sol",
-    "w": 1124,
-    "h": 1399
    },
    {
     "fichier": "eglise-village-sud-ouest-photo-4",
