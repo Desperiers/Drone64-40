@@ -136,7 +136,7 @@ def footer():
 <div><h4>Métiers</h4><ul><li><a href="/videaste/">Vidéaste</a></li><li><a href="/photographe/">Photographe</a></li><li><a href="/drone/">Pilote drone</a></li><li><a href="/community-manager/">Community manager</a></li><li><a href="/formation-drone">Formation drone</a></li></ul></div>
 <div><h4>Secteurs</h4><ul>{''.join(f'<li><a href="/{k}">{esc(v["name"])}</a></li>' for k, v in SECTORS.items())}</ul></div>
 <div><h4>Zones</h4><ul>{dep_links}<li><a href="/zones/">Toute la Nouvelle-Aquitaine</a></li></ul></div>
-<div><h4>Infos</h4><ul><li><a href="/a-propos">À propos</a></li><li><a href="/realisations">Réalisations</a></li><li><a href="/faq">FAQ</a></li><li><a href="/contact">Contact</a></li><li><a href="/regards/">Regards 64/40</a></li></ul></div>
+<div><h4>Infos</h4><ul><li><a href="/a-propos">À propos</a></li><li><a href="/realisations">Réalisations</a></li><li><a href="/faq">FAQ</a></li><li><a href="/contact">Contact</a></li><li><a href="/regards/">Regards 64/40</a></li><li><a href="/une-eglise-un-village/">Une Église Un Village</a></li></ul></div>
 </div><div class="wrap legal">Villes fréquentes : {' · '.join(f'<a href="/drone-{s}">{esc(by_slug[s]["nom"])}</a>' for s in top)}<br>© {datetime.date.today().year} Drone 64-40 · SASU · <a href="/mentions-legales">Mentions légales</a></div></footer>'''
 
 def contact_block(lieu=''):
@@ -404,7 +404,7 @@ def build_services():
         body = phero(items, s['h1'], s['intro'], s['img'], s['short'], imm=SVC_OSD[k]) + f'''
 <section aria-labelledby="h-off"><div class="wrap"><div class="sec-head"><span class="eyebrow">Ce que je propose</span><h2 id="h-off">{esc(s["short"])}</h2></div>{offers}</div></section>
 {regards_block() if k == 'photographe' else ''}<section class="tight"><div class="wrap prose">{s["body"]}</div></section>
-{fly(PHOTO_FLY, 'Galerie', 'Quelques photos Regards 64/40', 'h-gal', 'Découvrir Regards 64/40', '/regards/') if k == 'photographe' else ''}{fly(DRONE_FLY, 'Vu du ciel', 'Quelques vues aériennes', 'h-gal', 'Toutes les réalisations') if k == 'drone' else ''}{films_html(*SVC_FILMS[k]) if k in SVC_FILMS else ''}
+{fly(PHOTO_FLY, 'Galerie', 'Quelques photos Regards 64/40', 'h-gal', 'Découvrir Regards 64/40', '/regards/') if k == 'photographe' else ''}{fly(DRONE_FLY, 'Vu du ciel', 'Quelques vues aériennes', 'h-gal', 'Toutes les réalisations') if k == 'drone' else ''}{films_html(*SVC_FILMS[k]) if k in SVC_FILMS else ''}{egl_band() if k in ('photographe', 'drone') else ''}
 <section class="tight" aria-labelledby="h-dep"><div class="wrap"><div class="sec-head"><span class="eyebrow">Par département</span><h2 id="h-dep" style="font-size:clamp(1.8rem,3.5vw,2.4rem)">{SVC_ANGLE[k][0]} en Nouvelle-Aquitaine</h2></div><ul class="chips">{deps}</ul></div></section>
 {sectors_band('Par secteur', "Des exemples concrets selon votre activité.")}
 <section aria-labelledby="h-autres"><div class="wrap"><div class="sec-head"><span class="eyebrow">Aussi</span><h2 id="h-autres" style="font-size:clamp(1.8rem,3.5vw,2.4rem)">Mes autres métiers</h2></div>{service_cards(exclude=k, c3=True)}</div></section>
@@ -509,7 +509,7 @@ def build_cities():
 <section aria-labelledby="h-loc"><div class="wrap split"><div><span class="eyebrow">{esc(nom)} vu par l'objectif</span><h2 id="h-loc" style="margin:12px 0 18px">Filmer et photographier {esc(nom)}</h2>
 <div class="prose"><p>{esc(c["txt"])}</p></div><h3 style="font-size:1.2rem;margin:22px 0 12px">{"Repères" if c.get("auto") else "À voir et à filmer"}</h3>{spots}
 <h3 style="font-size:1.2rem;margin:28px 0 4px">Ce que je réalise à {esc(nom)}</h3><div class="ideas">{ideas}</div></div>{sheet}</div></section>
-<section class="tight" aria-labelledby="h-m"><div class="wrap"><div class="sec-head"><span class="eyebrow">Mes métiers</span><h2 id="h-m" style="font-size:clamp(1.8rem,3.5vw,2.4rem)">Photo, vidéo, drone et réseaux sociaux à {esc(nom)}</h2></div>
+{egl_city_block(c)}<section class="tight" aria-labelledby="h-m"><div class="wrap"><div class="sec-head"><span class="eyebrow">Mes métiers</span><h2 id="h-m" style="font-size:clamp(1.8rem,3.5vw,2.4rem)">Photo, vidéo, drone et réseaux sociaux à {esc(nom)}</h2></div>
 <div class="offers">
 <a class="offer" href="/photographe/{dslug}" style="text-decoration:none"><strong>Photographe à {esc(nom)}</strong><span>Immobilier, restaurant, portrait, événement, produit. Photos retouchées et prêtes à publier.</span></a>
 <a class="offer" href="/videaste/{dslug}" style="text-decoration:none"><strong>Vidéaste à {esc(nom)}</strong><span>Film d'entreprise, vidéo de restaurant ou d'hôtel, aftermovie, reels pour les réseaux.</span></a>
@@ -662,11 +662,19 @@ def build_extras():
     # sitemap
     urls = ''.join(f'<url><loc>{SITE}{p}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority></url>' for p, pr in pages)
     open(OUT + '/sitemap.xml', 'w').write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
-    open(OUT + '/robots.txt', 'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
+    build_image_sitemap()
+    open(OUT + '/robots.txt', 'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n' + (f'Sitemap: {SITE}/sitemap-images.xml\n' if IMG_SITEMAP else ''))
     os.makedirs(OUT + '/assets', exist_ok=True)
     shutil.copy('site.css', OUT + '/assets/site.css')
     shutil.copy('immersif.js', OUT + '/assets/immersif.js')
 
+exec(open('eglises_gen.py').read())
+
+def egl_city_block(c):
+    es = egl_for_commune(c['slug'])
+    if not es: return ''
+    return EGL_CSS + f'<section class="tight" aria-labelledby="h-egl"><div class="wrap"><div class="sec-head"><span class="eyebrow">{EGL_BRAND}</span><h2 id="h-egl" style="font-size:clamp(1.8rem,3.5vw,2.4rem)">Le patrimoine de {esc(c["nom"])} en photo</h2></div><div class="egl-grid">' + ''.join(egl_card(e) for e in es) + '</div></div></section>'
+
 if __name__ == '__main__':
-    build_home(); build_services(); build_service_depts(); build_sectors(); build_cities(); build_zones(); build_misc(); build_regards(); build_extras()
+    build_home(); build_services(); build_service_depts(); build_sectors(); build_cities(); build_zones(); build_misc(); build_regards(); build_eglises(); build_extras()
     print(len(pages), 'pages indexables')

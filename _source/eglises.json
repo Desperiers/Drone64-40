@@ -1,0 +1,134 @@
+[
+ {
+  "slug": "eglise-pau",
+  "commune": "pau",
+  "nom": null,
+  "histoire": [],
+  "photos": [
+   {
+    "fichier": "eglise-pau-pyrenees-atlantiques-photo-1",
+    "source": "1.png",
+    "type": "sol",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "fichier": "eglise-pau-pyrenees-atlantiques-photo-2",
+    "source": "2.png",
+    "type": "sol",
+    "w": 1080,
+    "h": 1350
+   }
+  ]
+ },
+ {
+  "slug": "eglise-peyrehorade",
+  "commune": "peyrehorade",
+  "nom": null,
+  "histoire": [],
+  "photos": [
+   {
+    "fichier": "eglise-peyrehorade-landes-photo-1",
+    "source": "1.png",
+    "type": "sol",
+    "w": 1600,
+    "h": 2400
+   },
+   {
+    "fichier": "eglise-peyrehorade-landes-photo-2",
+    "source": "2.png",
+    "type": "sol",
+    "w": 1600,
+    "h": 2400
+   }
+  ]
+ },
+ {
+  "slug": "eglise-pouillon",
+  "commune": "pouillon",
+  "nom": null,
+  "histoire": [],
+  "photos": [
+   {
+    "fichier": "eglise-pouillon-landes-photo-1",
+    "source": "1.png",
+    "type": "sol",
+    "w": 1600,
+    "h": 2400
+   },
+   {
+    "fichier": "eglise-pouillon-landes-photo-2",
+    "source": "2.png",
+    "type": "sol",
+    "w": 1600,
+    "h": 2400
+   }
+  ]
+ },
+ {
+  "slug": "eglise-saint-cricq-du-gave",
+  "commune": "saint-cricq-du-gave",
+  "nom": null,
+  "histoire": [],
+  "photos": [
+   {
+    "fichier": "eglise-saint-cricq-du-gave-landes-photo-1",
+    "source": "1.png",
+    "type": "sol",
+    "w": 1600,
+    "h": 2400
+   },
+   {
+    "fichier": "eglise-saint-cricq-du-gave-landes-photo-2",
+    "source": "2.png",
+    "type": "sol",
+    "w": 1600,
+    "h": 2400
+   }
+  ]
+ },
+ {
+  "slug": "eglise-saint-jean-de-luz",
+  "commune": "saint-jean-de-luz",
+  "nom": null,
+  "histoire": [],
+  "photos": [
+   {
+    "fichier": "eglise-saint-jean-de-luz-pyrenees-atlantiques-photo-1",
+    "source": "1.png",
+    "type": "sol",
+    "w": 1600,
+    "h": 2000
+   },
+   {
+    "fichier": "eglise-saint-jean-de-luz-pyrenees-atlantiques-photo-2",
+    "source": "2.png",
+    "type": "sol",
+    "w": 1600,
+    "h": 2000
+   }
+  ]
+ },
+ {
+  "slug": "eglise-salies-de-bearn",
+  "commune": "salies-de-bearn",
+  "nom": null,
+  "histoire": [],
+  "photos": [
+   {
+    "fichier": "eglise-salies-de-bearn-pyrenees-atlantiques-photo-1",
+    "source": "1.png",
+    "type": "sol",
+    "w": 1600,
+    "h": 2400
+   },
+   {
+    "fichier": "eglise-salies-de-bearn-pyrenees-atlantiques-photo-2",
+    "source": "2.png",
+    "type": "sol",
+    "w": 1600,
+    "h": 2400
+   }
+  ]
+ }
+]

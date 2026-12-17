@@ -1,0 +1,209 @@
+# Rubrique « Une Église Un Village by Drone 64/40 »
+# Chargé par gen.py (exec dans son espace de noms) : utilise page(), esc(), DEPTS, by_slug, etc.
+# Données : eglises.json  ·  Images : /img/eglises/<fichier>.webp + <fichier>-800.webp
+
+EGL_PATH = '/une-eglise-un-village/'
+EGL_NAME = 'Une Église Un Village'
+EGL_BRAND = 'Une Église Un Village by Drone 64/40'
+EGLISES = json.load(open('eglises.json')) if os.path.exists('eglises.json') else []
+IMG_SITEMAP = []  # (chemin de page, [(url image, titre, légende)])
+
+def egl_commune(e): return by_slug.get(e.get('commune'), {})
+def egl_dep(e): return e.get('dep') or egl_commune(e).get('dep', '40')
+def egl_ville(e): return e.get('ville') or egl_commune(e).get('nom', '')
+def egl_url(e): return f"{EGL_PATH}{e['slug']}"
+def egl_titre(e): return e.get('nom') or f"Église de {egl_ville(e)}"
+
+def egl_pic(p, alt, eager=False, sizes='(max-width:800px) 100vw, 50vw'):
+    f = p['fichier']
+    load = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
+    wh = f' width="{p["w"]}" height="{p["h"]}"' if p.get('w') else ''
+    return f'<img src="/img/eglises/{f}-800.webp" srcset="/img/eglises/{f}-800.webp 800w, /img/eglises/{f}.webp 1600w" sizes="{sizes}" alt="{esc(alt)}"{wh} {load}>'
+
+def egl_alt(e, p, i):
+    if p.get('alt'): return p['alt']
+    vue = 'vue du ciel par drone' if p.get('type', 'drone') == 'drone' else 'photographiée au sol'
+    dname = DEPTS[egl_dep(e)][1]
+    return f"{egl_titre(e)} à {egl_ville(e)} ({dname}), {vue}" + (f" · photo {i+1}" if i else '')
+
+def egl_credit(p):
+    return 'Drone 64-40' if p.get('type', 'drone') == 'drone' else 'Regards 64/40'
+
+def egl_imageobj(e, p, i, url):
+    img = SITE + f"/img/eglises/{p['fichier']}.webp"
+    o = {"@type": "ImageObject", "contentUrl": img, "url": img, "name": egl_alt(e, p, i),
+         "caption": p.get('legende') or egl_alt(e, p, i),
+         "creator": {"@type": "Person", "name": "Nicolas Desperiers"},
+         "creditText": f"{egl_credit(p)} · {EGL_NAME}", "copyrightHolder": {"@id": SITE + "/#entreprise"},
+         "copyrightNotice": f"© Nicolas Desperiers · {egl_credit(p)}", "license": SITE + "/mentions-legales",
+         "acquireLicensePage": SITE + "/contact", "contentLocation": {"@type": "Place", "name": f"{egl_ville(e)}, {DEPTS[egl_dep(e)][1]}"},
+         "representativeOfPage": i == 0}
+    if p.get('w'): o.update(width=p['w'], height=p['h'])
+    if p.get('date'): o['dateCreated'] = p['date']
+    return o
+
+def egl_card(e):
+    p = e['photos'][0]
+    dname = DEPTS[egl_dep(e)][1]
+    return (f'<a class="egl-card" href="{egl_url(e)}"><figure>{egl_pic(p, egl_alt(e, p, 0), sizes="(max-width:640px) 100vw, 33vw")}'
+            f'<figcaption><strong>{esc(egl_ville(e))}</strong><span>{esc(egl_titre(e))} · {dname}</span></figcaption></figure></a>')
+
+EGL_CSS = '''<style>
+.egl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.egl-card{display:block;text-decoration:none;color:inherit}
+.egl-card figure{margin:0;position:relative;overflow:hidden;background:var(--line);aspect-ratio:4/3}
+.egl-card img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.egl-card:hover img{transform:scale(1.04)}
+.egl-card figcaption{position:absolute;inset:auto 0 0 0;padding:28px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff}
+.egl-card strong{display:block;font-size:1.15rem}.egl-card span{font-size:.85rem;opacity:.85}
+.egl-photos{display:grid;gap:14px}.egl-photos figure{margin:0}.egl-photos img{display:block;max-width:100%;max-height:85vh;width:auto;height:auto;margin:0 auto}
+.egl-photos figcaption{font-size:.85rem;opacity:.75;margin-top:6px}
+.egl-dep{margin-top:44px}.egl-dep h2{font-size:clamp(1.6rem,3vw,2.1rem);margin-bottom:16px}
+</style>'''
+
+def egl_hero(items, h1, intro, e0=None):
+    if e0:
+        p = e0['photos'][0]
+        img = egl_pic(p, egl_alt(e0, p, 0), eager=True, sizes='100vw')
+    else:
+        img = pic('coulisses-tournage-eglise', "Tournage d'une église de village par Drone 64-40", eager=True, sizes='100vw')
+    return f'<section class="phero">{img}<div class="wrap">{crumbs_html(items)}<h1>{h1}</h1><p class="intro">{intro}</p></div></section>'
+
+def build_eglises():
+    hub = [('Accueil', '/'), (EGL_NAME, EGL_PATH)]
+    by_dep = {}
+    for e in EGLISES:
+        if e.get('photos'): by_dep.setdefault(egl_dep(e), []).append(e)
+    for d in by_dep: by_dep[d].sort(key=lambda e: egl_ville(e))
+    order = [d for d in DEPTS if d in by_dep]
+    nb_e = sum(len(v) for v in by_dep.values())
+
+    # ---- page d'accueil de la rubrique
+    blocks = ''.join(f'<div class="egl-dep"><h2 id="d-{d}">Églises {prep(d)} {DEPTS[d][1]} <small>({len(by_dep[d])})</small></h2>'
+                     f'<div class="egl-grid">{"".join(egl_card(e) for e in by_dep[d])}</div></div>' for d in order)
+    chips = '<ul class="chips">' + ''.join(f'<li><a href="#d-{d}">{DEPTS[d][1]}</a></li>' for d in order) + '</ul>'
+    intro = ("Le patrimoine religieux de nos villages, photographié au sol et filmé vu du ciel. "
+             "Une église, un village : un inventaire photo des clochers des Landes, du Pays basque, du Béarn et de toute la Nouvelle-Aquitaine.")
+    body = EGL_CSS + egl_hub_hero(hub, intro) + f'''
+<section aria-labelledby="h-proj"><div class="wrap split"><div class="prose"><span class="eyebrow">{EGL_BRAND}</span>
+<h2 id="h-proj" style="margin:12px 0 18px">Photographier le patrimoine des villages</h2>
+<p>Dans chaque village du Sud-Ouest, l'église est le repère : le clocher qu'on voit de loin, la place, les fêtes, les mariages. <strong>Une Église Un Village</strong> est mon projet de photographie du patrimoine : je photographie ces églises au sol, sous la signature Regards 64/40, et vues du ciel au drone avec Drone 64-40.</p>
+<p>Chaque église a sa page, avec ses photos, sa commune et quelques repères d'histoire. La collection s'enrichit au fil de mes déplacements dans les Landes, les Pyrénées-Atlantiques et la Nouvelle-Aquitaine.</p></div>
+<aside class="sheet"><h2>La collection</h2><dl><dt>Églises</dt><dd>{nb_e}</dd><dt>Départements</dt><dd>{", ".join(DEPTS[d][1] for d in order) or "Landes, Pyrénées-Atlantiques"}</dd>
+<dt>Photos au sol</dt><dd>Regards 64/40</dd><dt>Vues aériennes</dt><dd>Drone 64-40, télépilote certifié EU</dd><dt>Utiliser une photo</dt><dd><a href="/contact">Licence sur demande</a></dd></dl></aside></div></section>
+<section class="tight" aria-labelledby="h-col"><div class="wrap"><div class="sec-head"><span class="eyebrow">Galerie</span><h2 id="h-col">Les églises photographiées</h2>{chips}</div>
+{blocks or '<p>Les premières églises arrivent très bientôt.</p>'}</div></section>
+<section class="tight" aria-labelledby="h-com"><div class="wrap"><div class="sec-head"><span class="eyebrow">Mairies, paroisses, associations</span><h2 id="h-com">Faire photographier votre église</h2>
+<p class="lede">Bulletin municipal, panneau patrimoine, office de tourisme, restauration ou anniversaire de la paroisse : je réalise des photos et des vidéos aériennes de votre église, avec les autorisations de vol nécessaires. Devis gratuit sous 24 h.</p></div>
+<p class="ctas"><a class="btn" href="#contact">Demander un devis</a><a class="btn ghost" href="/drone-collectivites">Drone pour les collectivités</a></p></div></section>
+{contact_block()}'''
+    coll = {"@type": "CollectionPage", "name": EGL_BRAND, "url": SITE + EGL_PATH, "about": "Patrimoine religieux des villages de Nouvelle-Aquitaine",
+            "author": {"@type": "Person", "name": "Nicolas Desperiers"}, "publisher": {"@id": SITE + "/#entreprise"},
+            "hasPart": [{"@type": "WebPage", "name": f"{egl_titre(e)} · {egl_ville(e)}", "url": SITE + egl_url(e)} for d in order for e in by_dep[d]]}
+    page(EGL_PATH, 'Photo patrimoine : églises des Landes et du Pays basque | Une Église Un Village',
+         "Une Église Un Village by Drone 64/40 : photos du patrimoine religieux des villages des Landes, des Pyrénées-Atlantiques et de Nouvelle-Aquitaine, au sol et vues du ciel.",
+         body, cur=EGL_PATH, prio='0.8', schema=[crumbs_ld(hub), coll], img='og-drone-64-40.jpg')
+
+    # ---- une page par église
+    for d in order:
+        for e in by_dep[d]:
+            dslug, dname, _ = DEPTS[d]
+            c, ville, titre, url = egl_commune(e), egl_ville(e), egl_titre(e), egl_url(e)
+            short = titre if ville in titre else f'{titre} · {ville}'
+            items = hub + [(short, url)]
+            h1 = f'{esc(titre[:-len(ville)])}<em>{esc(ville)}</em>' if titre.endswith(ville) else f'{esc(titre)} <em>· {esc(ville)}</em>'
+            photos = e['photos']
+            figs = ''.join(f'<figure>{egl_pic(p, egl_alt(e, p, i), sizes="(max-width:900px) 100vw, 900px")}'
+                           f'<figcaption>{esc(p.get("legende") or egl_alt(e, p, i))} · © {egl_credit(p)}</figcaption></figure>' for i, p in enumerate(photos[1:], 1))
+            hist = ''.join(f'<p>{esc(x)}</p>' for x in (e.get('histoire') or []))
+            if not hist:
+                hist = f'<p>{esc(titre)} se dresse au cœur de {esc(ville)}, {prep(d)} {dname}. Repère du village depuis des générations, elle fait partie du patrimoine que je photographie pour {EGL_NAME}, au sol et vue du ciel.</p>'
+            sheet = f'''<aside class="sheet"><h2>Fiche patrimoine</h2><dl><dt>Édifice</dt><dd>{esc(titre)}</dd><dt>Commune</dt><dd>{esc(ville)}{f" ({c['cp']})" if c.get('cp') else ''}</dd>
+<dt>Département</dt><dd>{dname} ({d})</dd>{f'<dt>Vocable</dt><dd>{esc(e["vocable"])}</dd>' if e.get('vocable') else ''}{f'<dt>Époque</dt><dd>{esc(e["epoque"])}</dd>' if e.get('epoque') else ''}{f'<dt>Protection</dt><dd>{esc(e["protection"])}</dd>' if e.get('protection') else ''}
+<dt>Photos</dt><dd>{len(photos)} · Nicolas Desperiers</dd><dt>Utiliser une photo</dt><dd><a href="/contact">Licence sur demande</a></dd></dl></aside>'''
+            near = sorted([x for x in EGLISES if x is not e and x.get('photos')], key=lambda x: km((egl_lat(e), egl_lon(e)), (egl_lat(x), egl_lon(x))))[:6]
+            near_html = f'<section class="tight" aria-labelledby="h-near"><div class="wrap"><div class="sec-head"><span class="eyebrow">{EGL_NAME}</span><h2 id="h-near" style="font-size:clamp(1.8rem,3.5vw,2.4rem)">D\'autres églises à découvrir</h2></div><div class="egl-grid">{"".join(egl_card(x) for x in near)}</div><p class="ctas" style="margin-top:24px"><a class="btn ghost" href="{EGL_PATH}">Toute la collection</a></p></div></section>' if near else ''
+            commune_link = f'<p>Besoin d\'images de la commune ? <a href="/drone-{c["slug"]}">Photographe, vidéaste et drone à {esc(ville)}</a>.</p>' if c else ''
+            p0 = photos[0]
+            body = EGL_CSS + egl_page_hero(e, items, h1, esc(e.get('accroche') or f"{titre if ville in titre else titre + ', ' + ville} ({dname}) : photos du patrimoine, au sol et vues du ciel par drone. Une Église Un Village by Drone 64/40.")) + f'''
+<section aria-labelledby="h-hist"><div class="wrap split"><div class="prose"><span class="eyebrow">Patrimoine · {dname}</span><h2 id="h-hist" style="margin:12px 0 18px">L'église de {esc(ville)}</h2>{hist}{commune_link}</div>{sheet}</div></section>
+{f'<section class="tight" aria-labelledby="h-ph"><div class="wrap" style="max-width:960px"><div class="sec-head"><span class="eyebrow">Photos</span><h2 id="h-ph" style="font-size:clamp(1.8rem,3.5vw,2.4rem)">{esc(titre)} en images</h2></div><div class="egl-photos">{figs}</div></div></section>' if figs else ''}
+{near_html}{contact_block(ville)}'''
+            church = {"@type": "Church", "name": f"{titre} ({ville})", "url": SITE + url,
+                      "address": {"@type": "PostalAddress", "addressLocality": ville, "addressRegion": dname, "addressCountry": "FR", **({"postalCode": c['cp']} if c.get('cp') else {})},
+                      "geo": {"@type": "GeoCoordinates", "latitude": egl_lat(e), "longitude": egl_lon(e)},
+                      "image": [egl_imageobj(e, p, i, url) for i, p in enumerate(photos)]}
+            tw = titre if ville in titre else f"{titre} à {ville}"
+            title = f"{tw} ({d}) · photo patrimoine | {EGL_NAME}"
+            if len(title) > 70: title = f"{tw} ({d}) · photo patrimoine"
+            desc = f"{tw}, {dname} : photos du patrimoine religieux au sol et vues du ciel par drone. {EGL_BRAND}."
+            page(url, title, desc, body, cur=EGL_PATH, prio='0.6', img=f"eglises/{p0['fichier']}.webp", schema=[crumbs_ld(items), church])
+            IMG_SITEMAP.append((url, [(SITE + f"/img/eglises/{p['fichier']}.webp", egl_alt(e, p, i)) for i, p in enumerate(photos)]))
+
+def egl_lat(e): return e.get('lat') or egl_commune(e).get('lat', BASE[0])
+def egl_lon(e): return e.get('lon') or egl_commune(e).get('lon', BASE[1])
+def egl_for_commune(slug): return [e for e in EGLISES if e.get('commune') == slug and e.get('photos')]
+
+def build_image_sitemap():
+    if not IMG_SITEMAP: return
+    x = ''.join(f'<url><loc>{SITE}{u}</loc>' + ''.join(f'<image:image><image:loc>{esc(i)}</image:loc></image:image>' for i, _ in imgs) + '</url>' for u, imgs in IMG_SITEMAP)
+    open(OUT + '/sitemap-images.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' + x + '</urlset>\n')
+
+def egl_band():
+    return (f'<section class="tight" aria-labelledby="h-eglb"><div class="wrap"><div class="sec-head"><span class="eyebrow">Projet patrimoine</span>'
+            f'<h2 id="h-eglb" style="font-size:clamp(1.8rem,3.5vw,2.4rem)">{EGL_BRAND}</h2><p class="lede">Les églises de nos villages photographiées au sol et vues du ciel, '
+            f'des Landes au Pays basque. Une collection de photos patrimoine qui grandit à chaque déplacement.</p></div>'
+            f'<p class="ctas"><a class="btn" href="{EGL_PATH}">Voir les églises</a></p></div></section>')
+
+# ---- ouverture immersive : le mur s'éclaire, puis les couleurs du vitrail s'allument
+EGL_HERO_IMG = 'vitrail-eglise-landes-une-eglise-un-village'
+EGL_IMM = '''<style>
+@property --r{syntax:'<percentage>';inherits:true;initial-value:0%}
+.egl-imm{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:#0b0907;color:#fff;--r:0%;--k:0}
+.egl-imm .bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(38px) brightness(calc(.14 + var(--k)*.12)) saturate(calc(var(--k)*.8));transform:scale(1.1)}
+.egl-imm .stage{position:absolute;top:0;bottom:0;left:50%;height:100%;aspect-ratio:2/3;transform:translateX(-50%) scale(calc(1.06 - var(--k)*.06));transform-origin:51% 52%}
+.egl-imm .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.egl-imm .base{filter:grayscale(1) sepia(.75) brightness(calc(.25 + var(--w,0)*.8)) contrast(1.05)}
+.egl-imm .col{-webkit-mask-image:radial-gradient(ellipse 60% 75% at 51% 52%,#000 calc(var(--r) - 22%),transparent var(--r));mask-image:radial-gradient(ellipse 60% 75% at 51% 52%,#000 calc(var(--r) - 22%),transparent var(--r))}
+.egl-imm .glow{position:absolute;left:51%;top:52%;width:70%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(120,170,255,.35),rgba(255,180,90,.12) 45%,transparent 70%);mix-blend-mode:screen;opacity:calc(var(--k)*.9);pointer-events:none}
+.egl-imm .stage::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 120px 60px #0b0907;pointer-events:none}
+.egl-imm .txt{position:absolute;inset:auto 0 0 0;padding:0 0 clamp(28px,6vh,64px);z-index:2;background:linear-gradient(transparent,rgba(11,9,7,.85) 55%)}
+.egl-imm .txt .wrap>*{opacity:var(--t,0);transform:translateY(calc((1 - var(--t,0))*14px));transition:opacity .9s,transform .9s}
+.egl-imm .logo{width:clamp(150px,18vw,230px);height:auto;display:block;margin-bottom:10px}
+.egl-imm h1{color:#fff}.egl-imm .intro{max-width:46ch;color:rgba(255,255,255,.86)}
+.egl-imm .crumbs a,.egl-imm .crumbs li{color:rgba(255,255,255,.7)}
+.egl-imm .cue{position:absolute;right:24px;bottom:22px;z-index:3;font:600 .7rem/1 var(--mono,monospace);letter-spacing:.2em;color:rgba(255,255,255,.7);text-decoration:none}
+.egl-imm .credit{position:absolute;right:24px;top:84px;z-index:3;font-size:.72rem;color:rgba(255,255,255,.55)}
+@media (min-width:1000px){.egl-imm .txt{inset:0 auto 0 0;width:min(46vw,620px);display:flex;align-items:center;padding:0;background:linear-gradient(90deg,rgba(11,9,7,.88) 55%,transparent)}
+ .egl-imm .stage{left:62%}}
+@media (max-width:999px){.egl-imm .stage{left:0;right:0;bottom:34%;width:100%;aspect-ratio:auto;transform:none}.egl-imm .stage img{object-position:50% 46%}.egl-imm .stage::after{box-shadow:inset 0 -60px 60px -10px #0b0907}.egl-imm .logo{width:120px}.egl-imm .txt{background:linear-gradient(transparent,#0b0907 18%)}.egl-imm .txt .wrap{padding-top:24px}}
+@media (prefers-reduced-motion:reduce){.egl-imm{--r:185%;--k:1;--t:1;--w:1}}
+</style>'''
+EGL_IMM_JS = '''<script>(()=>{const s=document.querySelector('[data-egl]');if(!s)return;
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){s.style.setProperty('--t',1);return}
+const T=6200,t0=performance.now();let done=false;
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+function f(now){const time=Math.min(1,(now-t0)/T),sc=Math.min(1,scrollY/(innerHeight*.6));
+ const w=Math.max(ease(Math.min(1,time/.28)),sc),p=Math.max(ease(Math.max(0,(time-.3)/.7)),sc);
+ s.style.setProperty('--w',w.toFixed(3));
+ s.style.setProperty('--r',(p*185).toFixed(1)+'%');s.style.setProperty('--k',p.toFixed(3));
+ if(time>.4)s.style.setProperty('--t',1);
+ if(p<1)requestAnimationFrame(f);else done=true}
+requestAnimationFrame(f);addEventListener('scroll',()=>{if(done)return},{passive:true})})()</script>'''
+
+def egl_imm_hero(items, h1, intro, src_s, src_l, ws, wl, alt, logo=True, credit='© Regards 64/40'):
+    imgs = f'srcset="{src_s} {ws}w, {src_l} {wl}w" sizes="(min-width:1000px) 67vh, 100vw" src="{src_s}"'
+    lg = f'<img class="logo" src="/img/une-eglise-un-village-logo-blanc.png" alt="Logo Une Église Un Village by Drone 64/40" width="854" height="738">' if logo else ''
+    return (EGL_IMM + f'<section class="egl-imm" data-egl aria-label="{EGL_NAME}"><div class="bg" style="background-image:url({src_s})"></div>'
+            f'<div class="stage"><img class="base" {imgs} alt="" aria-hidden="true" fetchpriority="high"><img class="col" {imgs} alt="{esc(alt)}"><span class="glow"></span></div>'
+            f'<div class="txt"><div class="wrap">{lg}{crumbs_html(items)}<h1>{h1}</h1><p class="intro">{intro}</p></div></div>'
+            f'<span class="credit">{credit}</span><a class="cue" href="#h-hist">DESCENDRE</a></section>' + EGL_IMM_JS)
+
+def egl_hub_hero(items, intro):
+    a = "Vitrail d'une église de village des Landes, mur de pierre éclairé et lumière colorée, photo Une Église Un Village"
+    src = f'/img/eglises/{EGL_HERO_IMG}'
+    return egl_imm_hero(items, 'Une Église <em>Un Village</em>', intro, f'{src}-1100.webp', f'{src}.webp', 733, 1333, a).replace('href="#h-hist"', 'href="#h-proj"')
+
+def egl_page_hero(e, items, h1, intro):
+    p = e['photos'][0]; f = f"/img/eglises/{p['fichier']}"
+    return egl_imm_hero(items, h1, intro, f + '-800.webp', f + '.webp', 800, 1600, egl_alt(e, p, 0), logo=False, credit='© ' + egl_credit(p))
