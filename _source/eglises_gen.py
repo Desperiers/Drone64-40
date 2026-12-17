@@ -200,29 +200,31 @@ def egl_imm_hero(items, h1, intro, src_s, src_l, ws, wl, alt, logo=True, credit=
             f'<span class="credit">{credit}</span><a class="cue" href="#h-hist">DESCENDRE</a></section>' + EGL_IMM_JS)
 
 EGL_SCROLL = '''<style>
-.egl-scr{position:relative;height:260vh;padding:0;background:#0b0907;color:#fff;--p:0}
+.egl-scr{position:relative;height:300vh;padding:0;background:#0b0907;color:#fff;--p:0}
 .egl-scr .pin{position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden}
 .egl-scr .bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(40px) brightness(.32);transform:scale(1.1)}
-.egl-scr .stage{position:absolute;top:0;bottom:0;left:62%;aspect-ratio:2/3;transform:translateX(-50%) scale(calc(1.08 - var(--p)*.08));transform-origin:50% 72%}
+.egl-scr .stage{position:absolute;top:0;bottom:0;left:calc(50% + var(--t,0)*12%);aspect-ratio:2/3;transform:translateX(-50%) scale(calc(1.08 - var(--p)*.08));transform-origin:50% 72%}
 .egl-scr .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .egl-scr .on{-webkit-mask-image:radial-gradient(ellipse 34% 52% at 51% 74%,#000 calc(var(--p)*190% - 30%),transparent calc(var(--p)*190%));mask-image:radial-gradient(ellipse 34% 52% at 51% 74%,#000 calc(var(--p)*190% - 30%),transparent calc(var(--p)*190%))}
 .egl-scr .glow{position:absolute;left:54%;top:70%;width:80%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,200,120,.32),rgba(255,140,60,.1) 45%,transparent 70%);mix-blend-mode:screen;opacity:calc(var(--p)*1);pointer-events:none}
 .egl-scr .stage::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 110px 50px #0b0907;pointer-events:none}
-.egl-scr .txt{position:absolute;inset:0 auto 0 0;width:min(46vw,620px);display:flex;align-items:center;z-index:2;background:linear-gradient(90deg,rgba(11,9,7,.9) 55%,transparent)}
+.egl-scr .txt{position:absolute;inset:0 auto 0 0;width:min(46vw,620px);display:flex;align-items:center;z-index:2;background:linear-gradient(90deg,rgba(11,9,7,.9) 55%,transparent);opacity:var(--t,0);pointer-events:none}
+.egl-scr .txt .wrap{transform:translateY(calc((1 - var(--t,0))*24px))}
+.egl-scr.done .txt{pointer-events:auto}
 .egl-scr .logo{width:clamp(150px,18vw,230px);height:auto;display:block;margin-bottom:10px}
 .egl-scr h1{color:#fff}.egl-scr .intro{max-width:46ch;color:rgba(255,255,255,.86)}
 .egl-scr .crumbs a,.egl-scr .crumbs li{color:rgba(255,255,255,.7)}
 .egl-scr .hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:3;font:600 .7rem/1 var(--mono,monospace);letter-spacing:.22em;color:rgba(255,255,255,.75);opacity:calc(1 - var(--p)*2.5);text-align:center}
 .egl-scr .hint::after{content:"";display:block;width:1px;height:34px;margin:10px auto 0;background:linear-gradient(#fff,transparent);animation:eglh 1.6s infinite}
 @keyframes eglh{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
-.egl-scr .credit{position:absolute;right:24px;top:84px;z-index:3;font-size:.72rem;color:rgba(255,255,255,.55)}
-@media (max-width:999px){.egl-scr .stage{left:0;right:0;bottom:36%;width:100%;aspect-ratio:auto;transform:scale(calc(1.08 - var(--p)*.08))}.egl-scr .stage img{object-position:50% 62%}
+.egl-scr .credit{opacity:var(--t,0);position:absolute;right:24px;top:84px;z-index:3;font-size:.72rem;color:rgba(255,255,255,.55)}
+@media (max-width:999px){.egl-scr .stage{left:0;right:0;bottom:calc(var(--t,0)*36%);width:100%;aspect-ratio:auto;transform:scale(calc(1.08 - var(--p)*.08))}.egl-scr .stage img{object-position:50% 62%}
  .egl-scr .stage::after{box-shadow:inset 0 -60px 60px -10px #0b0907}.egl-scr .txt{inset:auto 0 0 0;width:auto;display:block;padding:20px 0 70px;background:linear-gradient(transparent,#0b0907 14%)}.egl-scr .logo{width:110px}}
-@media (prefers-reduced-motion:reduce){.egl-scr{height:auto;--p:1}.egl-scr .pin{position:relative}}
+@media (prefers-reduced-motion:reduce){.egl-scr{height:auto;--p:1;--t:1}.egl-scr .pin{position:relative}}
 </style>'''
 EGL_SCROLL_JS = '''<script>(()=>{const s=document.querySelector('[data-egl-scroll]');if(!s||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 let q=false;const f=()=>{q=false;const r=s.getBoundingClientRect(),h=s.offsetHeight-innerHeight;
-const p=Math.min(1,Math.max(0,-r.top/(h*.85)));s.style.setProperty('--p',p.toFixed(3))};
+const x=Math.min(1,Math.max(0,-r.top/(h*.9))),p=Math.min(1,x/.7),t=Math.min(1,Math.max(0,(x-.72)/.25));s.style.setProperty('--p',p.toFixed(3));s.style.setProperty('--t',t.toFixed(3));s.classList.toggle('done',t>.5)};
 addEventListener('scroll',()=>{if(!q){q=true;requestAnimationFrame(f)}},{passive:true});addEventListener('resize',f);f()})()</script>'''
 
 def egl_hub_hero(items, intro):
@@ -243,7 +245,7 @@ def egl_page_hero(e, items, h1, intro):
 def egl_static_hero(e, items, h1, intro):
     p = e['photos'][0]; f = f"/img/eglises/{p['fichier']}"
     imgs = f'srcset="{f}-800.webp 800w, {f}.webp 1600w" sizes="(min-width:1000px) 67vh, 100vw" src="{f}-800.webp"'
-    return (EGL_SCROLL + f'<section class="egl-scr" style="height:auto;--p:1"><div class="pin" style="position:relative"><div class="bg" style="background-image:url({f}-800.webp)"></div>'
+    return (EGL_SCROLL + f'<section class="egl-scr" style="height:auto;--p:1;--t:1"><div class="pin" style="position:relative"><div class="bg" style="background-image:url({f}-800.webp)"></div>'
             f'<div class="stage"><img {imgs} alt="{esc(egl_alt(e, p, 0))}" fetchpriority="high"></div>'
             f'<div class="txt"><div class="wrap">{crumbs_html(items)}<h1>{h1}</h1><p class="intro">{intro}</p></div></div>'
             f'<span class="credit">© {egl_credit(p)}</span></div></section>')
